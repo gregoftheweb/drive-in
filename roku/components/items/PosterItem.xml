@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Poster card for MarkupGrid / RowList. Captions show when the item is tall enough. -->
+<component name="PosterItem" extends="Group">
+  <interface>
+    <field id="itemContent" type="node" onChange="onContent"/>
+    <field id="width" type="float"/>
+    <field id="height" type="float" onChange="onSize"/>
+    <field id="focusPercent" type="float" onChange="onFocus"/>
+    <field id="gridHasFocus" type="boolean" onChange="onFocus"/>
+    <field id="rowListHasFocus" type="boolean" onChange="onFocus"/>
+    <field id="rowHasFocus" type="boolean" onChange="onFocus"/>
+    <field id="listHasFocus" type="boolean" onChange="onFocus"/>
+  </interface>
+  <script type="text/brightscript" uri="pkg:/components/common.brs"/>
+  <script type="text/brightscript" uri="pkg:/components/items/PosterItem.brs"/>
+  <children>
+    <Rectangle id="blank" width="200" height="300" color="0x151B25FF"/>
+    <Label id="blankTitle" translation="[16,0]" width="168" height="300" wrap="true" maxLines="5" horizAlign="center" vertAlign="center"/>
+    <Poster id="poster" width="200" height="300" loadDisplayMode="scaleToFill" loadWidth="200" loadHeight="300"/>
+    <Rectangle id="track" translation="[0,296]" width="200" height="4" color="0x3A4452FF" visible="false"/>
+    <Rectangle id="bar" translation="[0,296]" width="0" height="4" visible="false"/>
+    <Group id="badge" translation="[8,8]" visible="false">
+      <Rectangle width="124" height="30" color="0x0A0D12E6"/>
+      <Label id="badgeText" translation="[8,3]" text="won't play"/>
+    </Group>
+    <Poster id="ring" uri="pkg:/images/ring.9.png" translation="[0,0]" width="200" height="300" visible="false"/>
+    <Label id="title" translation="[0,312]" width="200" horizAlign="left"/>
+    <Label id="line2" translation="[0,342]" width="200" horizAlign="left"/>
+  </children>
+</component>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Roku's Video node; episodes play on as a playlist. Saves position every 10 s. -->
+<component name="PlayerScreen" extends="Group">
+  <interface>
+    <field id="request" type="assocarray" onChange="start"/>
+    <field id="action" type="assocarray" alwaysNotify="true"/>
+    <function name="takeFocus"/>
+    <function name="refresh"/>
+    <function name="finish"/>
+  </interface>
+  <script type="text/brightscript" uri="pkg:/components/common.brs"/>
+  <script type="text/brightscript" uri="pkg:/components/PlayerScreen.brs"/>
+  <children>
+    <Rectangle width="1920" height="1080" color="0x000000FF"/>
+    <Video id="video" width="1920" height="1080"/>
+    <Group id="error" visible="false">
+      <Label id="errTitle" translation="[0,440]" width="1920" horizAlign="center" text="can't play this file"/>
+      <Label id="errBody" translation="[360,510]" width="1200" horizAlign="center" wrap="true"/>
+    </Group>
+  </children>
+</component>

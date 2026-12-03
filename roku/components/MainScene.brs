@@ -1,0 +1,311 @@
+' Screen stack + library loading. Tabs (home, movies, tv, search, settings) sit at the
+' bottom of the stack; details / show / player are pushed on top and popped with Back.
+
+sub init()
+    t = theme()
+    reg = CreateObject("roRegistrySection", "settings")
+    pal = "tron"
+    if reg.exists("palette") then pal = reg.read("palette")
+    m.global.addFields({ palette: pal })
+
+    m.screens = m.top.findNode("screens")
+    ' created here, after the palette exists, so it can observe it
+    m.nav = m.top.createChild("NavBar")
+    m.nav.translation = [96, 52]
+    m.nav.visible = false
+    m.nav.observeField("selected", "onNavSelected")
+    m.nav.observeField("exitDown", "onNavDown")
+    m.message = m.top.findNode("message")
+    mt = m.top.findNode("msgTitle")
+    mt.font = font(64, true)
+    m.global.observeField("palette", "onPalette")
+    mt.color = accent()
+    m.msgTitle = mt
+    m.msgBody = m.top.findNode("msgBody")
+    m.msgBody.font = font(28)
+    m.msgBody.color = t.muted
+    m.msgBody.text = "looking for the movie drive…"
+
+    m.stack = []
+    m.tabs = {}
+    m.tabNames = ["home", "movies", "tv", "search", "settings"]
+
+    m.task = CreateObject("roSGNode", "LibraryTask")
+    m.task.observeField("status", "onStatus")
+    m.task.control = "run"
+end sub
+
+sub onPalette()
+    m.msgTitle.color = accent()
+    CreateObject("roRegistrySection", "settings").write("palette", m.global.palette)
+end sub
+
+sub onStatus()
+    s = m.task.status
+    if s = "nodrive"
+        m.msgBody.text = "plug in the movie drive"
+    else if s = "nopackage"
+        m.msgBody.text = "this drive hasn't been prepared yet." + chr(10) + "run drive-in prep on it at home, then plug it back in."
+    else if s = "badpackage"
+        m.msgBody.text = "the library on this drive can't be read." + chr(10) + "run drive-in prep on it again."
+    else if s = "loading"
+        m.msgBody.text = "loading library…"
+    else if s = "ready"
+        onLibrary()
+    end if
+end sub
+
+sub onLibrary()
+    m.lib = m.task.lib
+    m.root = m.task.root
+    m.message.visible = false
+    m.nav.visible = true
+    showTab(0)
+end sub
+
+' ---------------------------------------------------------------- tabs
+
+function tabScreen(i as integer) as object
+    name = m.tabNames[i]
+    if m.tabs.doesExist(name) then return m.tabs[name]
+    s = invalid
+    if name = "home"
+        s = CreateObject("roSGNode", "HomeScreen")
+        s.continueRow = continueRow()
+        s.rows = m.task.rowNodes
+    else if name = "movies"
+        s = CreateObject("roSGNode", "GridScreen")
+        s.heading = "movies"
+        s.kind = "movie"
+        s.letters = m.lib.letters.movie
+        s.content = m.task.movieContent
+    else if name = "tv"
+        s = CreateObject("roSGNode", "GridScreen")
+        s.heading = "tv shows"
+        s.kind = "show"
+        s.letters = m.lib.letters.show
+        s.content = m.task.showContent
+    else if name = "search"
+        s = CreateObject("roSGNode", "SearchScreen")
+        s.root = m.root
+        s.index = searchIndex()
+    else if name = "settings"
+        s = CreateObject("roSGNode", "SettingsScreen")
+        s.info = { built: m.lib.built, counts: m.lib.counts, root: m.root }
+    end if
+    s.observeField("action", "onAction")
+    m.tabs[name] = s
+    return s
+end function
+
+sub showTab(i as integer)
+    for each s in m.stack
+        m.screens.removeChild(s)
+    end for
+    s = tabScreen(i)
+    m.stack = [s]
+    m.screens.appendChild(s)
+    m.nav.index = i
+    m.nav.visible = true
+    s.callFunc("takeFocus")
+end sub
+
+sub onNavSelected()
+    showTab(m.nav.selected)
+end sub
+
+sub onNavDown()
+    m.stack.peek().callFunc("takeFocus")
+end sub
+
+' ---------------------------------------------------------------- stack
+
+sub push(s as object)
+    s.observeField("action", "onAction")
+    m.stack.peek().visible = false
+    m.stack.push(s)
+    m.screens.appendChild(s)
+    m.nav.visible = false
+    s.callFunc("takeFocus")
+end sub
+
+sub pop()
+    s = m.stack.pop()
+    if s.subtype() = "PlayerScreen" then s.callFunc("finish")
+    m.screens.removeChild(s)
+    top = m.stack.peek()
+    top.visible = true
+    m.nav.visible = (m.stack.count() = 1)
+    top.callFunc("refresh")
+    top.callFunc("takeFocus")
+    if m.stack.count() = 1 and m.tabs.doesExist("home") then refreshHome()
+end sub
+
+sub refreshHome()
+    h = m.tabs.home
+    h.continueRow = continueRow()
+    h.callFunc("refresh")
+end sub
+
+sub onAction(ev as object)
+    a = ev.getData()
+    if a.do = "open"
+        if a.kind = "movie"
+            d = CreateObject("roSGNode", "DetailsScreen")
+            d.root = m.root
+            d.item = m.lib.movies[a.i]
+            d.idx = a.i
+            push(d)
+        else if a.kind = "show"
+            sh = CreateObject("roSGNode", "ShowScreen")
+            sh.root = m.root
+            sh.idx = a.i
+            sh.item = m.lib.shows[a.i]
+            push(sh)
+        end if
+    else if a.do = "play"
+        play(a)
+    else if a.do = "back"
+        if m.stack.count() > 1 then pop()
+    end if
+end sub
+
+' a = {do:"play", kind:"movie", i, from} or {do:"play", kind:"episode", i: show, s: season idx, e: episode idx, from}
+sub play(a as object)
+    p = CreateObject("roSGNode", "PlayerScreen")
+    items = []
+    if a.kind = "movie"
+        mv = m.lib.movies[a.i]
+        items.push({ k: mv.k, url: m.root + mv.path, title: mv.title, line2: metaLine(mv), d: mv.runtime })
+        p.request = { items: items, index: 0, from: a.from, show: "" }
+    else
+        sh = m.lib.shows[a.i]
+        ' the rest of the show from this episode on, so the next one plays by itself
+        trimmed = []
+        for si = 0 to sh.seasons.count() - 1
+            eps = sh.seasons[si].episodes
+            for ei = 0 to eps.count() - 1
+                if si > a.s or (si = a.s and ei >= a.e)
+                    ep = eps[ei]
+                    trimmed.push({ k: ep.k, url: m.root + ep.path, title: sh.title, line2: epLabel(ep), d: ep.runtime, s: si, e: ei })
+                end if
+            end for
+        end for
+        p.request = { items: trimmed, index: 0, from: a.from, show: sh.k, showIdx: a.i }
+    end if
+    push(p)
+end sub
+
+function epLabel(ep as object) as string
+    if ep.s = 0 then return "special " + ep.e.toStr() + "  ·  " + ep.title
+    return "s" + ep.s.toStr() + " · e" + ep.e.toStr() + "  ·  " + ep.title
+end function
+
+' ---------------------------------------------------------------- continue watching
+
+function continueRow() as object
+    row = CreateObject("roSGNode", "ContentNode")
+    row.title = "continue watching"
+    entries = []
+    prog = CreateObject("roRegistrySection", "progress")
+    started = {}
+    for each k in prog.getKeyList()
+        pr = ParseJson(prog.read(k))
+        if pr <> invalid and pr.w <> true and pr.p >= 60 then started[k] = pr
+    end for
+    if m.byK = invalid then m.byK = keyIndex()
+    seenShow = {}
+    for each k in started
+        ref = m.byK[k]
+        if ref <> invalid
+            if ref.kind = "movie"
+                entries.push({ t: started[k].t, kind: "movie", i: ref.i, frac: started[k].p / started[k].d, k: k })
+            else if not seenShow.doesExist(ref.show.toStr())
+                seenShow[ref.show.toStr()] = true
+                entries.push({ t: started[k].t, kind: "show", i: ref.show, frac: started[k].p / started[k].d, s: ref.s, e: ref.e })
+            end if
+        end if
+    end for
+    up = CreateObject("roRegistrySection", "upnext")
+    for each sk in up.getKeyList()
+        u = ParseJson(up.read(sk))
+        ref = m.byK[sk]
+        if u <> invalid and ref <> invalid and not seenShow.doesExist(ref.i.toStr())
+            seenShow[ref.i.toStr()] = true
+            entries.push({ t: u.t, kind: "show", i: ref.i, frac: 0, s: u.s, e: u.e })
+        end if
+    end for
+    entries.sortBy("t", "r")
+    for each en in entries
+        if row.getChildCount() >= 20 then exit for
+        c = CreateObject("roSGNode", "ContentNode")
+        c.addFields({ kind: en.kind, idx: en.i, k: "", playable: true, progress: en.frac, line2: "" })
+        if en.kind = "movie"
+            it = m.lib.movies[en.i]
+            c.line2 = fmtDuration(int(it.runtime * (1 - en.frac))) + " left"
+        else
+            it = m.lib.shows[en.i]
+            ep = it.seasons[en.s].episodes[en.e]
+            c.line2 = "s" + ep.s.toStr() + " · e" + ep.e.toStr()
+            c.shortDescriptionLine1 = "up next: " + epLabel(ep)
+        end if
+        c.title = it.title
+        if it.thumb <> "" then c.HDPosterUrl = m.root + it.thumb
+        if it.backdrop <> "" then c.HDBackgroundImageUrl = m.root + it.backdrop
+        c.description = it.overview
+        if c.shortDescriptionLine1 = "" then c.shortDescriptionLine1 = metaLine(it)
+        row.appendChild(c)
+    end for
+    return row
+end function
+
+' item key -> where it lives: movies {kind, i}; episodes {kind, show, s, e}; shows {kind, i}
+function keyIndex() as object
+    idx = {}
+    for i = 0 to m.lib.movies.count() - 1
+        idx[m.lib.movies[i].k] = { kind: "movie", i: i }
+    end for
+    for i = 0 to m.lib.shows.count() - 1
+        sh = m.lib.shows[i]
+        idx[sh.k] = { kind: "show", i: i }
+        for si = 0 to sh.seasons.count() - 1
+            eps = sh.seasons[si].episodes
+            for ei = 0 to eps.count() - 1
+                idx[eps[ei].k] = { kind: "episode", show: i, s: si, e: ei }
+            end for
+        end for
+    end for
+    return idx
+end function
+
+function searchIndex() as object
+    out = []
+    for i = 0 to m.lib.movies.count() - 1
+        it = m.lib.movies[i]
+        out.push({ kind: "movie", i: i, ft: it.ft, s: it.search, sk: it.sort, title: it.title, year: it.year, thumb: it.thumb, playable: it.playable })
+    end for
+    for i = 0 to m.lib.shows.count() - 1
+        it = m.lib.shows[i]
+        out.push({ kind: "show", i: i, ft: it.ft, s: it.search, sk: it.sort, title: it.title, year: it.year, thumb: it.thumb, playable: true })
+    end for
+    return out
+end function
+
+' ---------------------------------------------------------------- keys
+
+function onKeyEvent(key as string, press as boolean) as boolean
+    if not press then return false
+    if key = "back"
+        if m.stack.count() > 1
+            pop()
+            return true
+        end if
+        if m.nav.hasFocus() then return false        ' back from the nav bar leaves the app
+        m.nav.callFunc("enter")
+        return true
+    else if key = "up" and m.stack.count() = 1 and m.nav.visible
+        m.nav.callFunc("enter")
+        return true
+    end if
+    return false
+end function

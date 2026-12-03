@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component name="MainScene" extends="Scene">
+  <script type="text/brightscript" uri="pkg:/components/common.brs"/>
+  <script type="text/brightscript" uri="pkg:/components/MainScene.brs"/>
+  <children>
+    <Rectangle id="bg" width="1920" height="1080" color="0x0A0D12FF"/>
+    <Group id="screens"/>
+    <Group id="message">
+      <Label id="msgTitle" translation="[0,430]" width="1920" horizAlign="center" text="drive-in"/>
+      <Label id="msgBody" translation="[360,520]" width="1200" horizAlign="center" wrap="true"/>
+    </Group>
+  </children>
+</component>

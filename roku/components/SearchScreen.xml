@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Keyboard left, live results right. Matches titles, cast, director, year, genre. -->
+<component name="SearchScreen" extends="Group">
+  <interface>
+    <field id="root" type="string"/>
+    <field id="index" type="array"/>
+    <field id="action" type="assocarray" alwaysNotify="true"/>
+    <function name="takeFocus"/>
+    <function name="refresh"/>
+  </interface>
+  <script type="text/brightscript" uri="pkg:/components/common.brs"/>
+  <script type="text/brightscript" uri="pkg:/components/SearchScreen.brs"/>
+  <children>
+    <MiniKeyboard id="kb" translation="[80,170]"/>
+    <Label id="hint" translation="[760,190]" width="1060" wrap="true"/>
+    <Label id="count" translation="[760,170]" width="1060"/>
+    <Group clippingRect="[-12,-12,1090,820]" translation="[760,232]">
+      <MarkupGrid id="results" itemComponentName="PosterItem" numColumns="5" numRows="2"
+        itemSize="[180,350]" itemSpacing="[26,36]" drawFocusFeedback="false"
+        vertFocusAnimationStyle="floatingFocus"/>
+    </Group>
+  </children>
+</component>

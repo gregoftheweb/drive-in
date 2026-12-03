@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component name="SettingsScreen" extends="Group">
+  <interface>
+    <field id="info" type="assocarray" onChange="drawInfo"/>
+    <field id="action" type="assocarray" alwaysNotify="true"/>
+    <function name="takeFocus"/>
+    <function name="refresh"/>
+  </interface>
+  <script type="text/brightscript" uri="pkg:/components/common.brs"/>
+  <script type="text/brightscript" uri="pkg:/components/SettingsScreen.brs"/>
+  <children>
+    <Label id="h1" translation="[96,170]" text="accent"/>
+    <Group id="swatches" translation="[96,240]"/>
+    <Label id="h2" translation="[96,470]" text="library"/>
+    <Label id="lib" translation="[96,520]" width="1600" wrap="true"/>
+    <Label id="tmdb" translation="[96,900]" width="1500" wrap="true"
+      text="metadata and images from TMDB. this product uses the TMDB API but is not endorsed or certified by TMDB."/>
+  </children>
+</component>

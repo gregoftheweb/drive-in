@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A–Z poster grid (7 × 2, whole items only) with the letter rail. -->
+<component name="GridScreen" extends="Group">
+  <interface>
+    <field id="heading" type="string"/>
+    <field id="kind" type="string"/>
+    <field id="content" type="node" onChange="onContent"/>
+    <field id="letters" type="assocarray"/>
+    <field id="action" type="assocarray" alwaysNotify="true"/>
+    <function name="takeFocus"/>
+    <function name="refresh"/>
+  </interface>
+  <script type="text/brightscript" uri="pkg:/components/common.brs"/>
+  <script type="text/brightscript" uri="pkg:/components/GridScreen.brs"/>
+  <children>
+    <Label id="heading" translation="[96,150]"/>
+    <Label id="count" translation="[96,150]"/>
+    <Group clippingRect="[-12,-12,1616,800]" translation="[96,232]">
+      <MarkupGrid id="grid"
+        itemComponentName="PosterItem"
+        numColumns="7" numRows="2"
+        itemSize="[200,370]" itemSpacing="[32,36]"
+        drawFocusFeedback="false"
+        vertFocusAnimationStyle="floatingFocus"/>
+    </Group>
+    <LetterRail id="rail" translation="[1760,232]"/>
+  </children>
+</component>

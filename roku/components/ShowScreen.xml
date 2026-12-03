@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component name="ShowScreen" extends="Group">
+  <interface>
+    <field id="root" type="string"/>
+    <field id="idx" type="integer"/>
+    <field id="item" type="assocarray" onChange="draw"/>
+    <field id="action" type="assocarray" alwaysNotify="true"/>
+    <function name="takeFocus"/>
+    <function name="refresh"/>
+  </interface>
+  <script type="text/brightscript" uri="pkg:/components/common.brs"/>
+  <script type="text/brightscript" uri="pkg:/components/ShowScreen.brs"/>
+  <children>
+    <Poster id="backdrop" width="1920" height="1080" loadDisplayMode="scaleToZoom"/>
+    <Poster uri="pkg:/images/fade-left.png" width="1920" height="1080"/>
+    <Rectangle width="1920" height="1080" color="0x0A0D12FF" opacity="0.55"/>
+    <Label id="title" translation="[96,96]" width="1700"/>
+    <Label id="meta" translation="[96,168]" width="1700"/>
+    <Label id="overview" translation="[96,212]" width="1400" wrap="true" maxLines="3"/>
+    <LabelList id="seasons" translation="[96,400]" itemSize="[300,58]" itemSpacing="[0,8]" numRows="10"
+      vertFocusAnimationStyle="floatingFocus" focusBitmapUri="pkg:/images/fill.9.png"/>
+    <Group clippingRect="[-10,-10,1370,640]" translation="[470,400]">
+      <MarkupList id="episodes" itemComponentName="EpisodeItem" itemSize="[1340,174]" itemSpacing="[0,22]"
+        numRows="3" drawFocusFeedback="false" vertFocusAnimationStyle="floatingFocus"/>
+    </Group>
+    <Group id="choice" visible="false">
+      <Rectangle width="1920" height="1080" color="0x0A0D12FF" opacity="0.85"/>
+      <Label id="choiceTitle" translation="[0,420]" width="1920" horizAlign="center"/>
+      <ActionButtons id="choiceButtons" translation="[0,500]"/>
+    </Group>
+  </children>
+</component>

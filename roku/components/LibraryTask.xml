@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Finds a USB volume with .drivein/library.json, parses it and builds the content trees. -->
+<component name="LibraryTask" extends="Task">
+  <interface>
+    <field id="status" type="string"/>
+    <field id="root" type="string"/>
+    <field id="movieContent" type="node"/>
+    <field id="showContent" type="node"/>
+    <field id="rowNodes" type="array"/>
+    <field id="lib" type="assocarray"/>
+  </interface>
+  <script type="text/brightscript" uri="pkg:/components/common.brs"/>
+  <script type="text/brightscript" uri="pkg:/components/LibraryTask.brs"/>
+</component>

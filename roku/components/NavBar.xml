@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component name="NavBar" extends="Group">
+  <interface>
+    <field id="index" type="integer" value="0" onChange="draw"/>
+    <field id="selected" type="integer" alwaysNotify="true"/>
+    <field id="exitDown" type="boolean" alwaysNotify="true"/>
+    <function name="enter"/>
+  </interface>
+  <script type="text/brightscript" uri="pkg:/components/common.brs"/>
+  <script type="text/brightscript" uri="pkg:/components/NavBar.brs"/>
+  <children>
+    <Label id="mark" text="drive-in"/>
+    <Group id="tabs" translation="[300,0]"/>
+  </children>
+</component>

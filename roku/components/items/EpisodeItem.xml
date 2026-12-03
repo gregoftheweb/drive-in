@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component name="EpisodeItem" extends="Group">
+  <interface>
+    <field id="itemContent" type="node" onChange="onContent"/>
+    <field id="focusPercent" type="float" onChange="onFocus"/>
+    <field id="listHasFocus" type="boolean" onChange="onFocus"/>
+  </interface>
+  <script type="text/brightscript" uri="pkg:/components/common.brs"/>
+  <script type="text/brightscript" uri="pkg:/components/items/EpisodeItem.brs"/>
+  <children>
+    <Rectangle id="panel" width="1340" height="174" color="0x151B25FF" opacity="0"/>
+    <Rectangle translation="[12,12]" width="267" height="150" color="0x151B25FF"/>
+    <Poster id="still" translation="[12,12]" width="267" height="150" loadDisplayMode="scaleToFill" loadWidth="267" loadHeight="150"/>
+    <Rectangle id="track" translation="[12,158]" width="267" height="4" color="0x3A4452FF"/>
+    <Rectangle id="bar" translation="[12,158]" width="0" height="4"/>
+    <Label id="title" translation="[310,16]" width="1000"/>
+    <Label id="meta" translation="[310,54]" width="1000"/>
+    <Label id="overview" translation="[310,88]" width="1000" wrap="true" maxLines="2"/>
+    <Poster id="ring" uri="pkg:/images/ring.9.png" translation="[0,0]" width="1340" height="174" visible="false"/>
+  </children>
+</component>

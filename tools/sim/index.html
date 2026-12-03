@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Drive-In — simulator</title>
+<style>
+  html, body { margin: 0; background: #05070a; color: #8692A3; font: 14px "JetBrains Mono", monospace; }
+  #wrap { display: flex; flex-direction: column; align-items: center; padding: 16px; gap: 10px; }
+  canvas { width: min(96vw, 1600px); aspect-ratio: 16/9; background: #0A0D12; outline: 1px solid #151B25; }
+  #keys span { color: #E9EEF5; }
+  #log { width: min(96vw, 1600px); height: 160px; overflow: auto; white-space: pre-wrap; background: #0A0D12; padding: 8px; box-sizing: border-box; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="display" width="1920" height="1080"></canvas>
+  <video id="player" style="display:none" muted></video>
+  <div id="keys">arrows <span>move</span> · enter <span>ok</span> · esc <span>back</span> · backspace <span>replay</span> — not the real device: check looks on a Roku</div>
+  <div id="log"></div>
+</div>
+<script src="brs.api.js"></script>
+<script>
+  const log = (...a) => { const el = document.getElementById("log"); el.textContent += a.join(" ") + "\n"; el.scrollTop = 1e9; };
+  (async () => {
+    brs.subscribe("sim", (event, data) => {
+      if (["error", "warning"].includes(event) || (event === "message" && /error|crash|runtime/i.test(String(data)))) log(event + ":", String(data));
+      if (event === "message") console.log(data); else console.log(event, data);
+    });
+    await brs.initialize({ displayMode: "1080p", locale: "en_US", extensions: new Map([["brs-scenegraph", "./brs-sg.js"]]) }, { debugToConsole: true });
+    const drive = await (await fetch("drive.zip")).arrayBuffer();
+    brs.mountExt(drive);
+    const app = await (await fetch("app.zip")).arrayBuffer();
+    brs.execute("drive-in.zip", app, { clearDisplayOnExit: false, debugOnCrash: true });
+    document.getElementById("display").focus();
+  })().catch(e => log("sim error:", e.message));
+</script>
+</body>
+</html>

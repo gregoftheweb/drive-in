@@ -1,0 +1,115 @@
+sub init()
+    t = theme()
+    m.kb = m.top.findNode("kb")
+    m.results = m.top.findNode("results")
+    m.hint = m.top.findNode("hint")
+    m.hint.font = font(26)
+    m.hint.color = t.muted
+    m.hint.lineSpacing = 8
+    m.hint.text = "type a title, actor, director, year or genre." + chr(10) + chr(10) + "right arrow jumps to the results."
+    m.count = m.top.findNode("count")
+    m.count.font = font(24)
+    m.count.color = t.muted
+    m.kb.observeField("text", "onText")
+    m.results.observeField("itemSelected", "onSelect")
+    m.kb.keyColor = t.muted
+    m.kb.focusedKeyColor = t.bg
+    m.kb.textEditBox.textColor = t.text
+    m.kb.textEditBox.hintTextColor = t.muted
+    m.kb.textEditBox.hintText = "search"
+    m.global.observeField("palette", "onPalette")
+    onPalette()
+end sub
+
+sub onPalette()
+    m.kb.focusBitmapUri = "pkg:/images/focus-" + m.global.palette + ".9.png"
+end sub
+
+sub onText()
+    q = foldQuery(m.kb.text)
+    if q = ""
+        m.results.content = CreateObject("roSGNode", "ContentNode")
+        m.hint.visible = true
+        m.count.text = ""
+        return
+    end if
+    words = q.split(" ")
+    hits = []
+    for each it in m.top.index
+        hay = " " + it.s + " "
+        ok = true
+        for each w in words
+            if Instr(1, hay, " " + w) = 0
+                ok = false
+                exit for
+            end if
+        end for
+        if ok
+            score = 1
+            if Left(it.ft, Len(q)) = q or Left(it.sk, Len(q)) = q
+                score = 3
+            else if Instr(1, " " + it.ft, " " + words[0]) > 0
+                score = 2
+            end if
+            hits.push({ key: (9 - score).toStr() + it.sk, it: it })
+        end if
+    end for
+    hits.sortBy("key")
+    root = CreateObject("roSGNode", "ContentNode")
+    for each h in hits
+        if root.getChildCount() >= 60 then exit for
+        it = h.it
+        c = root.createChild("ContentNode")
+        c.addFields({ kind: it.kind, idx: it.i, k: "", playable: it.playable, progress: 0.0, line2: "" })
+        c.title = it.title
+        yr = ""
+        if it.year > 0 then yr = it.year.toStr()
+        if it.kind = "show" then yr = yr + "  ·  tv"
+        c.line2 = yr
+        if it.thumb <> "" then c.HDPosterUrl = m.top.root + it.thumb
+    end for
+    m.results.content = root
+    m.hint.visible = false
+    n = hits.count()
+    if n = 0
+        m.count.text = "nothing matches " + chr(34) + m.kb.text + chr(34)
+    else if n = 1
+        m.count.text = "1 match"
+    else if n > 60
+        m.count.text = n.toStr() + " matches — showing the best 60"
+    else
+        m.count.text = n.toStr() + " matches"
+    end if
+end sub
+
+sub onSelect()
+    c = m.results.content.getChild(m.results.itemSelected)
+    m.top.action = { do: "open", kind: c.kind, i: c.idx }
+end sub
+
+function takeFocus(params = invalid as dynamic) as boolean
+    if m.results.content <> invalid and m.results.content.getChildCount() > 0 and m.wasResults = true
+        m.results.setFocus(true)
+    else
+        m.kb.setFocus(true)
+    end if
+    return true
+end function
+
+function refresh(params = invalid as dynamic) as boolean
+    return true
+end function
+
+function onKeyEvent(key as string, press as boolean) as boolean
+    if not press then return false
+    if key = "right" and m.kb.isInFocusChain() and m.results.content <> invalid and m.results.content.getChildCount() > 0
+        m.results.setFocus(true)
+        m.wasResults = true
+        return true
+    else if key = "left" and m.results.hasFocus()
+        m.kb.setFocus(true)
+        m.wasResults = false
+        return true
+    end if
+    return false
+end function

@@ -1,0 +1,4 @@
+jetbrains_mono.ttf / jetbrains_mono_bold.ttf: JetBrains Mono (Nerd Font patched build).
+Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono).
+Licensed under the SIL Open Font License, Version 1.1: https://openfontlicense.org
+Nerd Fonts glyph patching: https://github.com/ryanoasis/nerd-fonts (MIT / OFL).

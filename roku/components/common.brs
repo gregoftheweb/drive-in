@@ -1,0 +1,154 @@
+' Shared helpers: kOMA theme, fonts, time formatting, watch progress.
+
+function theme() as object
+    return {
+        bg: "0x0A0D12FF",       ' Midnight
+        panel: "0x151B25FF",    ' Blue Graphite
+        text: "0xE9EEF5FF",     ' Ice White
+        muted: "0x8692A3FF",    ' Steel Blue
+        dim: "0x3A4452FF",      ' disabled letters, empty tracks
+        warn: "0xFF3245FF"
+    }
+end function
+
+function palettes() as object
+    return [
+        { id: "tron", name: "tron aqua", color: "0x23C8FFFF" },
+        { id: "mclaren", name: "mclaren", color: "0xFF8700FF" },
+        { id: "ferrari", name: "ferrari", color: "0xFF3245FF" },
+        { id: "lambo", name: "lambo", color: "0x68DC45FF" }
+    ]
+end function
+
+function paletteById(id as dynamic) as object
+    for each p in palettes()
+        if p.id = id then return p
+    end for
+    return palettes()[0]
+end function
+
+function accent() as string
+    id = m.global.palette
+    if id = invalid then id = "tron"
+    return paletteById(id).color
+end function
+
+function font(size as integer, bold = false as boolean) as object
+    f = CreateObject("roSGNode", "Font")
+    if bold
+        f.uri = "pkg:/fonts/JetBrainsMono-Bold.ttf"
+    else
+        f.uri = "pkg:/fonts/JetBrainsMono-Regular.ttf"
+    end if
+    f.size = size
+    return f
+end function
+
+' Make a Label with our font and colour.
+function mkLabel(parent as object, text as string, size as integer, color as string, bold = false as boolean) as object
+    l = parent.createChild("Label")
+    l.font = font(size, bold)
+    l.color = color
+    l.text = text
+    return l
+end function
+
+' 6720 -> "1h 52m"; 2700 -> "45m"
+function fmtDuration(sec as integer) as string
+    if sec < 60 then return ""
+    mins = int((sec + 30) / 60)
+    h = int(mins / 60)
+    mm = mins mod 60
+    if h > 0 then return h.toStr() + "h " + mm.toStr() + "m"
+    return mm.toStr() + "m"
+end function
+
+' 4324 -> "1:12:04"; 125 -> "2:05"
+function fmtClock(sec as integer) as string
+    h = int(sec / 3600)
+    mm = int((sec mod 3600) / 60)
+    ss = sec mod 60
+    s = ss.toStr()
+    if ss < 10 then s = "0" + s
+    if h > 0
+        mstr = mm.toStr()
+        if mm < 10 then mstr = "0" + mstr
+        return h.toStr() + ":" + mstr + ":" + s
+    end if
+    return mm.toStr() + ":" + s
+end function
+
+' "1998 · 1h 57m · R · HD"
+function metaLine(item as object) as string
+    parts = []
+    if item.year <> invalid and item.year > 0 then parts.push(item.year.toStr())
+    if item.runtime <> invalid and fmtDuration(item.runtime) <> "" then parts.push(fmtDuration(item.runtime))
+    if item.count <> invalid then
+        n = item.seasons.count()
+        if n = 1 then parts.push("1 season") else parts.push(n.toStr() + " seasons")
+    end if
+    if item.rating <> invalid and item.rating <> "" then parts.push(item.rating)
+    if item.hd <> invalid and item.hd <> "" then parts.push(item.hd)
+    return parts.join("  ·  ")
+end function
+
+' ---------------------------------------------------------------- progress
+' Registry section "progress": key = item key, value = json {p: seconds, d: duration, t: epoch, w: watched}
+' Section "upnext": key = show key, value = json {s: season index, e: episode index, t: epoch}
+
+function nowSecs() as integer
+    return CreateObject("roDateTime").asSeconds()
+end function
+
+function progressGet(k as string) as object
+    sec = CreateObject("roRegistrySection", "progress")
+    if not sec.exists(k) then return invalid
+    return ParseJson(sec.read(k))
+end function
+
+sub progressSet(k as string, p as integer, d as integer)
+    sec = CreateObject("roRegistrySection", "progress")
+    watched = d > 0 and p > d * 0.92
+    if watched
+        sec.write(k, FormatJson({ p: 0, d: d, t: nowSecs(), w: true }))
+    else
+        old = progressGet(k)
+        w = old <> invalid and old.w = true
+        sec.write(k, FormatJson({ p: p, d: d, t: nowSecs(), w: w }))
+    end if
+    sec.flush()
+end sub
+
+' 0..1 for a progress bar; 0 when not started or finished
+function progressFrac(k as string) as float
+    pr = progressGet(k)
+    if pr = invalid or pr.d = invalid or pr.d <= 0 or pr.p < 60 then return 0
+    return pr.p / pr.d
+end function
+
+function isWatched(k as string) as boolean
+    pr = progressGet(k)
+    return pr <> invalid and pr.w = true
+end function
+
+sub upNextSet(showK as string, s as integer, e as integer)
+    sec = CreateObject("roRegistrySection", "upnext")
+    sec.write(showK, FormatJson({ s: s, e: e, t: nowSecs() }))
+    sec.flush()
+end sub
+
+sub upNextClear(showK as string)
+    sec = CreateObject("roRegistrySection", "upnext")
+    sec.delete(showK)
+    sec.flush()
+end sub
+
+' Lowercase, drop punctuation, collapse spaces: matches prep's fold() for typed text.
+function foldQuery(s as string) as string
+    s = LCase(s)
+    re = CreateObject("roRegex", "['.\-]", "")
+    s = re.replaceAll(s, "")
+    re = CreateObject("roRegex", "[^a-z0-9]+", "")
+    s = re.replaceAll(s, " ")
+    return s.trim()
+end function

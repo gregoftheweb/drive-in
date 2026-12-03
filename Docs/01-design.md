@@ -1,0 +1,72 @@
+# Drive-In — design
+
+A Roku movie + TV browser for a USB drive plugged into the box. Built because the Roku
+Media Player has no art, no search and sloppy layout, and not everyone wants a Plex server.
+
+## Principles
+
+- **All the work happens at home.** `prep/drivein_prep.py` runs on Linux with the drive
+  plugged in and writes a complete package to `<drive>/.drivein/`. The Roku needs no
+  internet and never guesses: it reads the package and draws it.
+- **A report before the drive leaves the house.** Prep lists no-match, unsure-match,
+  missing art, unplayable files and naming problems; you fix them in
+  `.drivein/overrides.json` and re-runs. Re-runs are incremental.
+- **Clean layout, no half posters.** Every grid and row shows only whole items, sized to the
+  1920×1080 safe area. Rows that hold more than fit say so (`7 of 42 ›`) instead of peeking.
+- **kOMA / Omarchy look.** Flat Midnight background, Blue Graphite panels, 2 px accent
+  border on the focused item (like a focused Hyprland window), 4 px corners,
+  JetBrains Mono, lowercase labels. Dark only: it's a TV in a dark room.
+
+## Drive layout (input, Plex convention)
+
+```
+Movies/Title (Year)/Title (Year).mkv        or  Movies/Title (Year).mkv
+TV Shows/Show (Year)/Season 01/Show - S01E01 - Episode.mkv
+```
+
+Year in parentheses is expected but optional (no year → matched on title, flagged unsure).
+Folder names `Movies` / `TV Shows` (also `TV`, `Shows`, `Series`) are found case-insensitively.
+
+## Package (output)
+
+```
+.drivein/
+  library.json        index the app reads (schema below)
+  overrides.json      your fixes, never overwritten by prep
+  report.txt          last run's report (also printed)
+  cache/              TMDB responses, so re-runs don't refetch
+  art/t/<key>.jpg     grid poster 200×300
+  art/p/<key>.jpg     detail poster 400×600
+  art/b/<key>.jpg     backdrop 1280×720 (dimmed in-app)
+  art/e/<key>.jpg     episode still 400×225
+```
+
+`library.json` (v1): `movies[]`, `shows[]` (with `seasons[].episodes[]`), `letters`
+(first index of each letter in the A–Z sorted lists), `rows` (home rows, precomputed),
+`genres`. Each item carries `sort` (title without leading The/A/An), `search` (normalized
+tokens: title words, year, cast, director, genres — lowercase, accents and punctuation
+removed) and `playable` / `why`.
+
+## App screens
+
+1. **Home** — rows: continue watching, recently added, a few genre rows; top nav
+   `home · movies · tv · search · settings`.
+2. **Movies / TV** — A–Z poster grid (7 across, whole rows only) with a `# A … Z` rail on the
+   right; letters without titles dimmed and skipped.
+3. **Search** — on-screen keyboard left, live results grid right. Ranking: title prefix >
+   title word prefix > cast/director > genre/year.
+4. **Movie details** — backdrop, poster, year · runtime · rating · genres, overview, cast,
+   `play` / `resume 1:12:04` / `from start`.
+5. **Show** — seasons list left, episodes (still, number, title, overview) right.
+6. **Player** — Roku Video node; position saved every 10 s; next episode offered at end.
+7. **Settings** — accent palette swatches: Tron Aqua (default) #23C8FF, McLaren #FF8700,
+   Ferrari #FF3245, Lambo #68DC45. Saved in the registry.
+
+Neutrals: Midnight #0A0D12 background, Blue Graphite #151B25 panels, Ice White #E9EEF5
+text, Steel Blue #8692A3 secondary. Selected = solid accent with Midnight text.
+
+## Playability (checked by prep with ffprobe)
+
+Containers mp4/m4v/mov/mkv. Video h264, hevc (4K boxes), vp9, av1 (newer boxes) — hevc/av1 flagged
+"needs a newer Roku". Audio aac, ac3, eac3, mp3, flac, alac, opus; DTS/TrueHD are passed
+through only to a receiver, so flagged. AVI/WMV/XviD: flagged won't play.

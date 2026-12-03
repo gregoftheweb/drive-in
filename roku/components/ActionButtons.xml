@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Row of flat buttons. Focused = solid accent, Midnight text. -->
+<component name="ActionButtons" extends="Group">
+  <interface>
+    <field id="buttons" type="array" onChange="build"/>
+    <field id="selected" type="string" alwaysNotify="true"/>
+    <field id="focusIndex" type="integer" value="0"/>
+  </interface>
+  <script type="text/brightscript" uri="pkg:/components/common.brs"/>
+  <script type="text/brightscript" uri="pkg:/components/ActionButtons.brs"/>
+</component>

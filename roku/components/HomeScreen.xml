@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hero (focused title's backdrop + info) over two whole rows of posters. -->
+<component name="HomeScreen" extends="Group">
+  <interface>
+    <field id="rows" type="array"/>
+    <field id="continueRow" type="node"/>
+    <field id="action" type="assocarray" alwaysNotify="true"/>
+    <function name="takeFocus"/>
+    <function name="refresh"/>
+  </interface>
+  <script type="text/brightscript" uri="pkg:/components/common.brs"/>
+  <script type="text/brightscript" uri="pkg:/components/HomeScreen.brs"/>
+  <children>
+    <Poster id="backdrop" width="1920" height="1080" loadDisplayMode="scaleToZoom" opacity="0.9"/>
+    <Poster uri="pkg:/images/fade-hero.png" width="1920" height="1080"/>
+    <Label id="title" translation="[96,140]" width="1200"/>
+    <Label id="meta" translation="[96,212]" width="1200"/>
+    <Label id="overview" translation="[96,252]" width="1100" wrap="true" maxLines="2"/>
+    <Group clippingRect="[-12,-12,1600,680]" translation="[96,372]">
+      <RowList id="rows"
+        itemComponentName="PosterItem"
+        itemSize="[1570,312]"
+        rowItemSize="[[170,255]]"
+        rowItemSpacing="[[30,0]]"
+        itemSpacing="[0,30]"
+        numRows="2"
+        showRowLabel="[true]"
+        showRowCounter="[true]"
+        rowLabelOffset="[[0,14]]"
+        rowCounterRightOffset="0"
+        rowFocusAnimationStyle="floatingFocus"
+        vertFocusAnimationStyle="fixedFocus"
+        drawFocusFeedback="false"/>
+    </Group>
+    <Timer id="heroTimer" duration="0.2"/>
+  </children>
+</component>

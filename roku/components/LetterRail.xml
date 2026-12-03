@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "# A … Z" jump rail. Letters with no titles are dimmed and skipped. -->
+<component name="LetterRail" extends="Group">
+  <interface>
+    <field id="letters" type="assocarray" onChange="draw"/>
+    <field id="current" type="string" onChange="draw"/>
+    <field id="selected" type="string" alwaysNotify="true"/>
+    <field id="exitLeft" type="boolean" alwaysNotify="true"/>
+    <function name="enter"/>
+  </interface>
+  <script type="text/brightscript" uri="pkg:/components/common.brs"/>
+  <script type="text/brightscript" uri="pkg:/components/LetterRail.brs"/>
+  <children>
+    <Poster id="pill" uri="pkg:/images/fill.9.png" width="40" height="28" visible="false"/>
+  </children>
+</component>

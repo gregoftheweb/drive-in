@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component name="DetailsScreen" extends="Group">
+  <interface>
+    <field id="root" type="string"/>
+    <field id="idx" type="integer"/>
+    <field id="item" type="assocarray" onChange="draw"/>
+    <field id="action" type="assocarray" alwaysNotify="true"/>
+    <function name="takeFocus"/>
+    <function name="refresh"/>
+  </interface>
+  <script type="text/brightscript" uri="pkg:/components/common.brs"/>
+  <script type="text/brightscript" uri="pkg:/components/DetailsScreen.brs"/>
+  <children>
+    <Poster id="backdrop" width="1920" height="1080" loadDisplayMode="scaleToZoom"/>
+    <Poster uri="pkg:/images/fade-left.png" width="1920" height="1080"/>
+    <Rectangle id="posterBg" translation="[96,150]" width="400" height="600" color="0x151B25FF"/>
+    <Poster id="poster" translation="[96,150]" width="400" height="600" loadDisplayMode="scaleToFill"/>
+    <Rectangle id="posterEdge" translation="[96,746]" width="400" height="4"/>
+    <Group translation="[560,150]">
+      <Label id="title" width="1260" wrap="true" maxLines="2"/>
+      <Label id="tagline" width="1200"/>
+      <Label id="meta" width="1200"/>
+      <Label id="genres" width="1200"/>
+      <Label id="overview" width="1080" wrap="true" maxLines="6"/>
+      <Label id="credits" width="1080" wrap="true" maxLines="2"/>
+      <Label id="warn" width="1080" wrap="true" maxLines="2"/>
+      <ActionButtons id="buttons"/>
+    </Group>
+  </children>
+</component>
