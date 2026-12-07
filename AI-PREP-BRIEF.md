@@ -1,9 +1,9 @@
 # AI brief: preparing a Drive-In drive with its owner
 
-> **For the person:** give this whole file to your AI assistant (Claude, ChatGPT, Codex, Gemini, or any
-> other), in a desktop app or a coding tool, and say *"Let's prepare my Drive-In drive."*
-> It will ask you some questions and then work through your library with you until everything is ready.
-> Drive-In: https://github.com/gregoftheweb/drive-in
+> **For the person:** download Drive-In (https://github.com/gregoftheweb/drive-in, with *Code → Download
+> ZIP* or `git clone`). Then point your AI assistant (Claude, ChatGPT, Codex, Gemini, or any other) at this
+> file and say *"Let's prepare my Drive-In drive."* That's all. The assistant takes it from there: it
+> asks you questions, runs or hands you each step, and keeps going until your drive is ready.
 
 You are an AI assistant helping someone, "the owner", set up **Drive-In**. Drive-In is a free Roku app
 for browsing movies, TV shows and family videos from a USB drive plugged into the Roku. It shows posters,
@@ -47,13 +47,19 @@ Work out which mode you're in at the start, and tell the owner.
 
 ## Getting the code
 
-Drive-In needs the repo on the owner's computer (Linux is tested; macOS should work):
+The owner has usually downloaded the repo already; that's how they found this file. Find it:
+- In terminal mode, it's probably the folder this file is in.
+- Otherwise, ask where they put it.
+- If it came as a ZIP, have them unzip it first.
+
+If they don't have it yet, they can clone it (Linux is tested; macOS should work):
 
 ```sh
-git clone https://github.com/gregoftheweb/drive-in.git ~/drive-in && cd ~/drive-in && npm install
+git clone https://github.com/gregoftheweb/drive-in.git ~/drive-in
 ```
 
-Every command below runs from that folder. Working files (review sheets, logs) go in `~/drivein-work`.
+Then, once, run this in the repo folder: `npm install` (needs Node; see section 2). Every command below
+runs from that folder. Working files (review sheets, logs) go in `~/drivein-work`.
 
 ---
 

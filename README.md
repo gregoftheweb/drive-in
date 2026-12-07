@@ -5,8 +5,9 @@ account, no internet at the TV: posters, synopses, search and resume, straight o
 
 > ### ▶ Start here: [AI-PREP-BRIEF.md](AI-PREP-BRIEF.md)
 >
-> **That file is the setup.** Give it to your AI assistant (Claude, ChatGPT, Codex, Gemini, or whichever
-> you use) and say *"Let's prepare my Drive-In drive."*
+> **That file is the setup.** Download this repo, point your AI assistant (Claude, ChatGPT, Codex,
+> Gemini, or whichever you use) at `AI-PREP-BRIEF.md`, and say *"Let's prepare my Drive-In drive."*
+> The assistant then takes the lead.
 >
 > It asks where your movies, TV shows and family videos are, then works through them with you:
 > - fixes names and missing years, and matches every title;
