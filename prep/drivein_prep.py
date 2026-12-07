@@ -5,13 +5,19 @@ Usage:
     drivein_prep.py /run/media/$USER/MOVIES            # scan, fetch, build, report
     drivein_prep.py DRIVE --offline                   # no TMDB: names from files only
     drivein_prep.py DRIVE --report                    # just reprint the last report
+    drivein_prep.py DRIVE --convert-home --originals DIR   # convert family videos first
 
 Reads Plex-style folders:
     Movies/Title (Year)/Title (Year).mkv   or   Movies/Title (Year).mkv
     TV Shows/Show (Year)/Season 01/Show - S01E01 - Name.mkv
+    Home Videos/2001.06 - Summer at the lake.mp4      (shown as "Family Videos")
 
-Writes DRIVE/.drivein/ (library.json, art/, cache/, report.txt) and never touches the
-video files. Fixes go in DRIVE/.drivein/overrides.json (see README).
+Writes DRIVE/.drivein/ (library.json, art/, cache/, report.txt). It never renames, moves or
+deletes videos; the one exception is --convert-home, which replaces family videos the Roku can't
+play and moves each original to --originals. Fixes go in DRIVE/.drivein/overrides.json (see README).
+
+This script is the deterministic engine. Fixing names, matching episodes and choosing overrides is
+done with the drive's owner, ideally with a local AI assistant following AI-PREP-BRIEF.md.
 
 TMDB key: env TMDB_API_KEY, or the file ~/.config/drivein/tmdb_key (v3 key or v4 token).
 """
@@ -33,7 +39,7 @@ import urllib.request
 from dataclasses import dataclass, field
 from pathlib import Path
 
-SCHEMA = 1
+SCHEMA = 2                       # 2: + home (family videos)
 PKG = ".drivein"
 VIDEO_EXT = {".mp4", ".m4v", ".mov", ".mkv", ".avi", ".wmv", ".mpg", ".mpeg", ".ts", ".m2ts", ".webm", ".flv"}
 MOVIE_DIRS = {"movies", "films", "movie"}
@@ -41,6 +47,7 @@ TV_DIRS = {"tv shows", "tv", "shows", "series", "tv series", "television"}
 EXTRA_DIRS = {"extras", "featurettes", "behind the scenes", "deleted scenes", "interviews", "scenes",
               "shorts", "trailers", "other", "samples", "sample"}
 EXTRA_SUFFIX = re.compile(r"-(trailer|sample|featurette|behindthescenes|deleted|interview|scene|short|other)$", re.I)
+HOME_DIRS = {"home videos", "home movies", "family videos", "family movies"}
 
 # Art sizes (w, h). Grid thumbs are small so a grid of hundreds scrolls smoothly on the box.
 ART = {"t": (200, 300), "p": (400, 600), "b": (1280, 720), "e": (400, 225)}
@@ -167,6 +174,11 @@ def find_roots(drive: Path) -> tuple[list[Path], list[Path]]:
     return movies, tv
 
 
+def find_home_roots(drive: Path) -> list[Path]:
+    return [d for d in sorted(drive.iterdir())
+            if d.is_dir() and not d.name.startswith(".") and d.name.lower() in HOME_DIRS]
+
+
 def scan_movies(root: Path, drive: Path, problems: list) -> list[MovieFile]:
     out = []
     for p in sorted(root.rglob("*")):
@@ -224,6 +236,314 @@ def scan_tv(root: Path, drive: Path, problems: list) -> list[ShowDir]:
         elif not show.unnamed:
             problems.append(("naming", show.rel, "show folder has no video files"))
     return shows
+
+
+# ---------------------------------------------------------------- home videos: names and dates
+# Home videos are named by people, not by a scene convention. Prep reads a date and a title
+# from the name and never renames anything (rules in README, "Family Videos").
+
+MONTHS = {m: i for i, m in enumerate(["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"], 1)}
+_D = r"(?P<y{n}>(?:19|20)\d{{2}})(?:\s?\.(?P<m{n}>\d{{1,2}})(?:\.(?P<d{n}>\d{{1,2}}))?|-(?P<mon{n}>[A-Za-z]{{3,9}})(?=[\s._-]))?"
+HOME_LEAD = re.compile(r"^\s*" + _D.format(n=1) + r"(?:\s*-\s*" + _D.format(n=2) + r")?(?![\d])")
+HOME_TAIL_YY = re.compile(r"-(?P<yy>\d{1,2})$")           # "Wedding Dancing-15" -> 2015
+HOME_ANY_YEAR = re.compile(r"(?<!\d)((?:19|20)\d{2})(?!\d)")
+HOME_JUNK = re.compile(r"\s*\(\d\)\s*$|\s*-?\s*\bconverted\b\s*$", re.I)
+
+
+def _date_parts(m: re.Match, n: int) -> tuple[int, int, int] | None:
+    y = m.group(f"y{n}")
+    if not y:
+        return None
+    mo = m.group(f"m{n}")
+    mon = m.group(f"mon{n}")
+    month = int(mo) if mo else MONTHS.get((mon or "")[:3].lower(), 0)
+    if not 1 <= month <= 12:
+        month = 0
+    day = int(m.group(f"d{n}") or 0) if month else 0
+    if not 1 <= day <= 31:
+        day = 0
+    return int(y), month, day
+
+
+def fmt_date(t: tuple[int, int, int] | None) -> str:
+    if not t:
+        return ""
+    y, mo, d = t
+    return f"{y}" + (f".{mo:02d}" if mo else "") + (f".{d:02d}" if mo and d else "")
+
+
+def short_range(start, end) -> str:
+    """Poster-width date: '2001.08–11' for a range inside one year, else 'start–end'."""
+    a = fmt_date(start)
+    if not end:
+        return a
+    b = fmt_date(end)
+    if start and end[0] == start[0] and end[1] and start[1]:
+        b = b[5:]
+    return f"{a}–{b}"
+
+
+def parse_home_name(stem: str) -> dict:
+    """'2001.06-2001.07  Family Summer' -> title "Family Summer", date (2001,6,0), end (2001,7,0).
+    Leading date wins; a trailing -NN on a dated name is a disc/chapter number and is dropped; on an undated
+    name a trailing -N/-NN means 20NN; otherwise any full year in the name."""
+    name = HOME_JUNK.sub("", stem.strip())
+    start = end = None
+    m = HOME_LEAD.match(name)
+    if m:
+        start, end = _date_parts(m, 1), _date_parts(m, 2)
+        rest = name[m.end():]
+        rest = HOME_TAIL_YY.sub("", rest.rstrip())
+    else:
+        rest = name
+        t = HOME_TAIL_YY.search(rest.rstrip())
+        if t:
+            start = (2000 + int(t.group("yy")), 0, 0)
+            rest = rest.rstrip()[:t.start()]
+            rest = re.sub(rf"[\s\-_.]*\b{start[0]}\s*$", "", rest)      # "Interview  2017-17"
+        else:
+            y = HOME_ANY_YEAR.search(rest)
+            if y:
+                start = (int(y.group(1)), 0, 0)
+    if end and start and end <= start:
+        end = None
+    title = re.sub(r"\s+", " ", HOME_JUNK.sub("", rest)).strip(" -._,")
+    return {"title": title, "start": start, "end": end}
+
+
+@dataclass
+class HomeFile:
+    rel: str
+    title: str
+    start: tuple[int, int, int] | None
+    end: tuple[int, int, int] | None
+    collection: str
+    size: int
+    mtime: float
+
+
+def scan_home(root: Path, drive: Path) -> list[HomeFile]:
+    out = []
+    for p in sorted(root.rglob("*")):
+        if any(x.startswith(".") for x in p.relative_to(root).parts) or not is_video(p):
+            continue
+        parts = p.relative_to(root).parts
+        info = parse_home_name(p.stem)
+        st = p.stat()
+        out.append(HomeFile(fmt_rel(p, drive), info["title"] or p.stem, info["start"], info["end"],
+                            parts[0] if len(parts) > 1 else "", st.st_size, st.st_mtime))
+    return out
+
+
+def same_file_prefix(a: Path, b: Path, n: int = 1 << 20) -> bool:
+    """Cheap duplicate test for equal-size files: first and last MB match."""
+    with a.open("rb") as fa, b.open("rb") as fb:
+        if fa.read(n) != fb.read(n):
+            return False
+        size = a.stat().st_size
+        fa.seek(max(0, size - n))
+        fb.seek(max(0, size - n))
+        return fa.read(n) == fb.read(n)
+
+
+# ---------------------------------------------------------------- home videos: line-art posters
+
+HOME_ART_STYLE = "colour-ink1"    # bump to regenerate every home-video poster
+DECADE_ACCENTS = [(0x23, 0xC8, 0xFF), (0xFF, 0x87, 0x00), (0xFF, 0x32, 0x45), (0x68, 0xDC, 0x45)]   # tron, mclaren, ferrari, lambo
+MIDNIGHT, ICE, STEEL = (10, 13, 18), (233, 238, 245), (134, 146, 163)
+FONT_DIR = Path(__file__).resolve().parent.parent / "roku" / "fonts"
+DEINT = "yadif=0:-1:0,scale=trunc(iw*sar/2)*2:ih,setsar=1"
+
+
+def _grab(path: Path, t: float, vf: str = DEINT):
+    from PIL import Image
+    r = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{t:.2f}", "-i", str(path), "-frames:v", "1", "-vf", vf,
+                        "-f", "image2pipe", "-vcodec", "png", "-"], capture_output=True, timeout=120)
+    try:
+        return Image.open(io.BytesIO(r.stdout)).convert("RGB") if r.stdout else None
+    except Exception:
+        return None
+
+
+def frame_score(im) -> float:
+    """Sharp, well-exposed frames score high; black, blown-out and blurry ones low."""
+    import numpy as np
+    g = np.asarray(im.convert("L").resize((320, max(1, 320 * im.height // im.width))), np.float32)
+    if g.mean() < 35 or g.mean() > 225:
+        return -1.0
+    lap = g[1:-1, 1:-1] * 4 - g[:-2, 1:-1] - g[2:, 1:-1] - g[1:-1, :-2] - g[1:-1, 2:]
+    return float(lap.var() ** 0.5 * min(1.0, g.std() / 40))
+
+
+def grab_frame(path: Path, duration: float, at: float | None = None):
+    """The sharpest of 12 frames spread from 0:20 to 4:00 (15–85% for clips under 2 min), lightly denoised.
+    `at` (seconds, from the "frame" override) skips the search."""
+    import numpy as np
+    if at is not None:
+        return _grab(path, float(at), DEINT + ",hqdn3d=3:2:4:3")
+    lo, hi = (20.0, min(duration * 0.6, 240.0)) if duration >= 120 else (duration * 0.15, duration * 0.85)
+    best, bt = -2.0, None
+    for t in np.linspace(lo, max(lo, hi), 12):
+        im = _grab(path, float(t))
+        if im is not None and (sc := frame_score(im)) > best:
+            best, bt = sc, float(t)
+    if bt is None:
+        return None
+    return _grab(path, bt, DEINT + ",hqdn3d=3:2:4:3")
+
+
+def _gblur(a, s: float):
+    import numpy as np
+    r = max(1, int(3 * s))
+    x = np.arange(-r, r + 1)
+    k = np.exp(-x * x / (2 * s * s))
+    k /= k.sum()
+    a = np.pad(a, r, mode="edge")
+    a = np.apply_along_axis(lambda v: np.convolve(v, k, "valid"), 0, a)
+    return np.apply_along_axis(lambda v: np.convolve(v, k, "valid"), 1, a)
+
+
+def ink_edges(im, width: int = 1200):
+    """The frame in its own colours with sharp ink edge lines (XDoG) drawn on top."""
+    import numpy as np
+    from PIL import Image, ImageFilter
+    im = im.resize((width, max(1, im.height * width // im.width)), Image.Resampling.LANCZOS)
+    col = np.asarray(im, np.float32)
+    g = col.mean(2) / 255
+    d = _gblur(g, 1.2) - 0.985 * _gblur(g, 1.2 * 1.6)
+    lines = np.clip(np.where(d >= 0, 1.0, 1 + np.tanh(40 * d)), 0, 1)
+    lines = np.asarray(Image.fromarray((lines * 255).astype(np.uint8)).filter(ImageFilter.MedianFilter(3)), np.float32) / 255
+    ink = np.array([20, 22, 28], np.float32)
+    return Image.fromarray((col * lines[..., None] + ink * (1 - lines[..., None])).astype(np.uint8))
+
+
+def _font(bold: bool, size: int):
+    from PIL import ImageFont
+    f = FONT_DIR / ("JetBrainsMono-Bold.ttf" if bold else "JetBrainsMono-Regular.ttf")
+    try:
+        return ImageFont.truetype(str(f), size)
+    except OSError:
+        return ImageFont.load_default()
+
+
+def _wrap(draw, text: str, font, width: int, lines: int) -> list[str]:
+    out, cur = [], ""
+    for w in text.split():
+        t = (cur + " " + w).strip()
+        if draw.textlength(t, font=font) <= width:
+            cur = t
+        else:
+            if cur:
+                out.append(cur)
+            cur = w
+            if len(out) == lines:
+                break
+    if cur and len(out) < lines:
+        out.append(cur)
+    if len(out) == lines and " ".join(out) != text:
+        while out[-1] and draw.textlength(out[-1] + "…", font=font) > width:
+            out[-1] = out[-1][:-1]
+        out[-1] = out[-1].rstrip() + "…"
+    return out
+
+
+def home_art(frame, title: str, date: str, collection: str, year: int) -> tuple[bytes, bytes]:
+    """(poster 800×1200, backdrop 1280×720) JPEG bytes: the line-art frame, plus a date/title band on the poster."""
+    from PIL import Image, ImageDraw, ImageOps
+    art = ink_edges(frame)
+    accent = DECADE_ACCENTS[(year // 10) % 4] if year else STEEL
+    # poster: art on top, Midnight band with date + title
+    W, H, band = 800, 1200, 290
+    poster = Image.new("RGB", (W, H), MIDNIGHT)
+    top = ImageOps.fit(art, (W, H - band), Image.Resampling.LANCZOS, centering=(0.5, 0.45))
+    poster.paste(top, (0, 0))
+    d = ImageDraw.Draw(poster)
+    d.rectangle([0, H - band, W, H - band + 7], fill=accent)
+    d.text((48, H - band + 34), date or "undated", font=_font(True, 76), fill=accent if date else STEEL)
+    y = H - band + 140
+    for line in _wrap(d, title, _font(False, 38), W - 96, 2):
+        d.text((48, y), line, font=_font(False, 38), fill=ICE)
+        y += 50
+    if collection:
+        d.text((48, H - 44), collection.lower(), font=_font(False, 26), fill=STEEL)
+    back = ImageOps.fit(art, (1280, 720), Image.Resampling.LANCZOS)
+    out = []
+    for im in (poster, back):
+        b = io.BytesIO()
+        im.save(b, "JPEG", quality=88)
+        out.append(b.getvalue())
+    return out[0], out[1]
+
+
+# ---------------------------------------------------------------- home videos: conversion
+
+def needs_convert(info: dict, ext: str) -> bool:
+    """Home videos must play on any Roku: MP4/MKV, H.264, audio the box decodes."""
+    ok, _ = playability(info, ext)
+    return not ok or info.get("video") != "h264"
+
+
+def rekey_override(drive: Path, old: str, new: str) -> None:
+    """A converted file changes extension (.MOV -> .mp4); move its override to the new name."""
+    if old == new:
+        return
+    f = drive / PKG / "overrides.json"
+    if not f.exists():
+        return
+    ov = json.loads(f.read_text())
+    if old in ov and new not in ov:
+        ov = {(new if k == old else k): v for k, v in ov.items()}
+        tmp = f.with_suffix(".tmp")
+        tmp.write_text(json.dumps(ov, indent=2, ensure_ascii=False) + "\n")
+        tmp.replace(f)
+
+
+def convert_home(drive: Path, originals: Path) -> int:
+    """Re-encode home videos that need it to MP4 H.264/AAC beside the original, verify, then move the
+    original to ORIGINALS/<same path>. Never deletes anything. Returns the number of failures."""
+    import shutil
+    fails = 0
+    for root in find_home_roots(drive):
+        for hf in scan_home(root, drive):
+            src = drive / hf.rel
+            info = probe(src, {})
+            if not needs_convert(info, src.suffix.lower()):
+                continue
+            dst = src.with_suffix(".mp4")
+            if dst != src and dst.exists():
+                print(f"  skip {hf.rel}: {dst.name} already exists")
+                fails += 1
+                continue
+            free = shutil.disk_usage(drive).free
+            if free < src.stat().st_size * 1.3 + 300e6:
+                print(f"  stop: not enough free space on the drive for {hf.rel} ({free / 1e9:.1f} GB free)")
+                return fails + 1
+            vs = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
+                                 "stream=codec_name,pix_fmt", "-of", "csv=p=0", str(src)], capture_output=True, text=True).stdout.strip()
+            copy_video = vs.startswith("h264,yuv420p")
+            aud = info.get("audio") or []
+            vopt = ["-c:v", "copy"] if copy_video else ["-c:v", "libx264", "-preset", "fast", "-crf", "20",
+                                                        "-pix_fmt", "yuv420p", "-profile:v", "high"]
+            aopt = ["-c:a", "copy"] if aud and aud[0] in ("aac", "ac3", "mp3") else ["-c:a", "aac", "-b:a", "160k"]
+            tmp = src.with_name(f".{src.stem}.drivein-convert.mp4")
+            print(f"  {time.strftime('%H:%M')} {hf.rel}  ({info.get('video')}/{','.join(aud)} -> "
+                  f"{'h264 copy' if copy_video else 'h264'}/{'copy' if aopt[1] == 'copy' else 'aac'})", flush=True)
+            r = subprocess.run(["nice", "-n", "10", "ffmpeg", "-nostdin", "-v", "error", "-y", "-i", str(src),
+                                "-map", "0:v:0", "-map", "0:a?", *vopt, *aopt, "-movflags", "+faststart", str(tmp)])
+            new = probe(tmp, {}) if tmp.exists() else {}
+            if r.returncode or new.get("video") != "h264" or abs(new.get("duration", 0) - info.get("duration", 0)) > 2:
+                print(f"     FAILED (ffmpeg {r.returncode}, {new.get('video')}, {new.get('duration')}s vs {info.get('duration')}s); "
+                      f"original untouched")
+                tmp.unlink(missing_ok=True)
+                fails += 1
+                continue
+            keep = originals / hf.rel
+            keep.parent.mkdir(parents=True, exist_ok=True)
+            shutil.move(str(src), str(keep))
+            tmp.replace(dst)
+            rekey_override(drive, hf.rel, fmt_rel(dst, drive))
+            print(f"     done: {keep.stat().st_size / 1e6:.0f} MB -> {dst.stat().st_size / 1e6:.0f} MB; original in {keep.parent}")
+    return fails
 
 
 # ---------------------------------------------------------------- ffprobe
@@ -508,11 +828,13 @@ def build(drive: Path, offline: bool, key: str | None, verbose: bool) -> int:
 
     problems: list[tuple[str, str, str]] = []
     mroots, troots = find_roots(drive)
-    if not mroots and not troots:
-        sys.exit(f"No Movies or TV Shows folder at the top of {drive}")
+    hroots = find_home_roots(drive)
+    if not mroots and not troots and not hroots:
+        sys.exit(f"No Movies, TV Shows or Home Videos folder at the top of {drive}")
 
     movies_in = [m for r in mroots for m in scan_movies(r, drive, problems)]
     shows_in = [s for r in troots for s in scan_tv(r, drive, problems)]
+    home_in = [h for r in hroots for h in scan_home(r, drive)]
 
     tmdb = None if offline else Tmdb(key, cache_dir / "tmdb")
     used_ov = set()
@@ -540,7 +862,7 @@ def build(drive: Path, offline: bool, key: str | None, verbose: bool) -> int:
         title, year = ov.get("title", mf.title), ov.get("year", mf.year)
         d = {}
         tid = ov.get("tmdb") or mf.tmdb_hint
-        if tmdb:
+        if tmdb and tid != "none":                   # "none": not on TMDB, use the override's own info
             if tid:
                 d = tmdb.get(f"/movie/{tid}", append_to_response="credits,release_dates") or {}
                 if not d:
@@ -612,7 +934,7 @@ def build(drive: Path, offline: bool, key: str | None, verbose: bool) -> int:
         title, year = ov.get("title", sh.title), ov.get("year", sh.year)
         d = {}
         tid = ov.get("tmdb") or sh.tmdb_hint
-        if tmdb:
+        if tmdb and tid != "none":
             if tid:
                 d = tmdb.get(f"/tv/{tid}", append_to_response="credits,content_ratings") or {}
                 if not d:
@@ -668,24 +990,40 @@ def build(drive: Path, offline: bool, key: str | None, verbose: bool) -> int:
         for ep in sorted(sh.episodes, key=lambda e: (e.season, e.episode)):
             if tmdb and d.get("id") and ep.season not in season_meta:
                 season_meta[ep.season] = tmdb.get(f"/tv/{d['id']}/season/{ep.season}") or {}
-            sm = season_meta.get(ep.season, {})
-            em = next((x for x in sm.get("episodes", []) if x.get("episode_number") == ep.episode), {})
+            eov = overrides.get(ep.rel, {})      # per-episode override: tmdb_ep / tmdb_movie / title / overview / still
+            if eov:
+                used_ov.add(ep.rel)
+            if eov.get("skip"):
+                continue
+            src = re.fullmatch(r"[Ss](\d{1,2})[Ee](\d{1,3})", str(eov.get("tmdb_ep", "")))
+            if src and tmdb and d.get("id"):  # file kept in its own order (e.g. DVD), info from this TMDB episode
+                ss, ee = int(src.group(1)), int(src.group(2))
+                if ss not in season_meta:
+                    season_meta[ss] = tmdb.get(f"/tv/{d['id']}/season/{ss}") or {}
+                em = next((x for x in season_meta[ss].get("episodes", []) if x.get("episode_number") == ee), {})
+            elif eov.get("tmdb_movie") and tmdb:  # a TV-movie series: each file is a TMDB movie
+                mv = tmdb.get(f"/movie/{eov['tmdb_movie']}") or {}
+                em = {"name": mv.get("title"), "overview": mv.get("overview"), "runtime": mv.get("runtime"),
+                      "air_date": mv.get("release_date"), "still_path": mv.get("backdrop_path")} if mv else {}
+            else:
+                sm = season_meta.get(ep.season, {})
+                em = next((x for x in sm.get("episodes", []) if x.get("episode_number") == ep.episode), {})
             info = probe(drive / ep.rel, probe_cache)
             ok, why = playability(info, Path(ep.rel).suffix.lower())
             if not ok:
                 problems.append(("unplayable", ep.rel, why))
             elif why and not any(p[0] == "caveat" and p[1] == sh.rel for p in problems):
                 problems.append(("caveat", sh.rel, why + " (some episodes)"))
-            if d.get("id") and not em:
+            if d.get("id") and not em and not eov:
                 problems.append(("art", ep.rel, f"S{ep.season:02d}E{ep.episode:02d} not on TMDB"))
             ek = key_for(ep.rel)
-            name = em.get("name") or ""
+            name = eov.get("title") or em.get("name") or ""
             if not name:
                 stem = Path(ep.rel).stem
                 tail = re.split(r"[Ss]\d{1,2}[\s._-]*[Ee]\d{1,3}(?:-?[Ee]?\d{1,3})?", stem, maxsplit=1)
                 name = clean_name(tail[1]) if len(tail) > 1 and clean_name(tail[1]) else f"Episode {ep.episode}"
-            still_b, still_id = None, ""
-            if tmdb and em.get("still_path"):
+            still_b, still_id = local_art(drive, eov.get("still"))
+            if not still_b and tmdb and em.get("still_path"):
                 still_b, still_id = tmdb.image(em["still_path"], TMDB_IMG["e"]), "tmdb:" + em["still_path"]
             e = {
                 "k": ek,
@@ -693,7 +1031,7 @@ def build(drive: Path, offline: bool, key: str | None, verbose: bool) -> int:
                 "e": ep.episode,
                 "e2": ep.episode_end or 0,
                 "title": name,
-                "overview": tidy(em.get("overview")),
+                "overview": tidy(eov.get("overview") or em.get("overview")),
                 "runtime": (em.get("runtime") or 0) * 60 or info.get("duration", 0),
                 "aired": em.get("air_date") or "",
                 "path": ep.rel,
@@ -713,6 +1051,68 @@ def build(drive: Path, offline: bool, key: str | None, verbose: bool) -> int:
     if shows_in:
         print(file=sys.stderr)
 
+    # ---- home videos (no TMDB: date + title from the name, line-art posters from the video)
+    home = []
+    by_size: dict[int, str] = {}
+    for i, hf in enumerate(home_in, 1):
+        print(f"\r  family videos {i}/{len(home_in)}", end="", file=sys.stderr, flush=True)
+        ov = overrides.get(hf.rel, {})
+        if ov:
+            used_ov.add(hf.rel)
+        if ov.get("skip"):
+            continue
+        if hf.size in by_size and same_file_prefix(drive / hf.rel, drive / by_size[hf.size]):
+            problems.append(("duplicate", hf.rel, f"same video as {by_size[hf.size]}; left out"))
+            continue
+        by_size[hf.size] = hf.rel
+        info = probe(drive / hf.rel, probe_cache)
+        ext = Path(hf.rel).suffix.lower()
+        ok, why = playability(info, ext)
+        if needs_convert(info, ext):
+            problems.append(("convert", hf.rel, (why or f"{info.get('video')} video") + " — run prep with --convert-home"))
+        start = hf.start
+        if ov.get("date"):
+            start = parse_home_name(str(ov["date"]))["start"]
+        elif ov.get("year"):
+            start = (int(ov["year"]), 0, 0)
+        end = hf.end if start == hf.start else None
+        if not start:
+            problems.append(("undated", hf.rel, 'no date in the name; add {"year": YYYY} in overrides'))
+        title = ov.get("title") or hf.title
+        k = key_for(hf.rel)
+        year = start[0] if start else 0
+        date = fmt_date(start) + (f" – {fmt_date(end)}" if end else "")
+        h = {
+            "k": k, "type": "home", "title": title, "year": year, "date": date,
+            "path": hf.rel, "collection": hf.collection,
+            "overview": tidy(ov.get("overview")), "tagline": hf.collection.lower(),
+            "runtime": info.get("duration", 0), "genres": [], "rating": "", "score": 0,
+            "cast": [], "director": [], "added": int(hf.mtime),
+            "hd": "4K" if info.get("height", 0) >= 2000 else ("HD" if info.get("height", 0) >= 700 else ""),
+            "playable": ok, "why": why, "tmdb": 0,
+            "_sort": (start or (9999, 0, 0), fold(title)),
+        }
+        src_id = f"home:{HOME_ART_STYLE}:{hf.size}:{int(hf.mtime)}:{title}:{date}:{ov.get('frame', '')}"
+        pb = bb = None
+        if ov.get("poster"):
+            pb, src_id = local_art(drive, ov["poster"])
+        elif not (art_manifest.get(f"p/{k}") == src_id and (art_dir / "p" / f"{k}.jpg").exists()):
+            frame = grab_frame(drive / hf.rel, info.get("duration", 0), ov.get("frame"))
+            if frame is None:
+                problems.append(("art", hf.rel, "couldn't grab a frame for the poster"))
+            else:
+                pb, bb = home_art(frame, title, short_range(start, end), hf.collection, year)
+        h["thumb"] = save_art(pb, "t", k, art_dir, src_id, art_manifest)
+        h["poster"] = save_art(pb, "p", k, art_dir, src_id, art_manifest)
+        h["backdrop"] = save_art(bb, "b", k, art_dir, src_id, art_manifest)
+        h["sort"] = fold(title)
+        h["ft"] = fold(title)
+        h["search"] = tokens(title, year, hf.collection, "family", "home video")
+        home.append(h)
+    if home_in:
+        print(file=sys.stderr)
+    home.sort(key=lambda h: h.pop("_sort"))
+
     for k in overrides:
         if k not in used_ov:
             problems.append(("override", k, "override doesn't match any file or show folder (typo or moved?)"))
@@ -731,6 +1131,12 @@ def build(drive: Path, offline: bool, key: str | None, verbose: bool) -> int:
     for m in movies:
         for g in m["genres"]:
             genre_count[g] = genre_count.get(g, 0) + 1
+    def decades(items):
+        out = {}
+        for i, it in enumerate(items):
+            out.setdefault(f"{it['year'] // 10 * 10}" if it["year"] else "?", i)
+        return out
+
     rows = []
     recent = sorted(range(len(movies)), key=lambda i: -movies[i]["added"])[:28]
     if recent:
@@ -738,6 +1144,14 @@ def build(drive: Path, offline: bool, key: str | None, verbose: bool) -> int:
     recent_tv = sorted(range(len(shows)), key=lambda i: -shows[i]["added"])[:28]
     if recent_tv:
         rows.append({"title": "tv shows", "type": "show", "items": recent_tv})
+    if home:
+        dated = [i for i, h in enumerate(home) if h["year"]]
+        step = max(1, len(dated) / 28)
+        pick = [dated[int(j * step)] for j in range(min(28, len(dated)))]
+        rows.append({"title": "family videos", "type": "home", "items": pick, "total": len(home)})
+        for col in sorted({h["collection"] for h in home if h["collection"]}):
+            rows.append({"title": col.lower(), "type": "home",
+                         "items": [i for i, h in enumerate(home) if h["collection"] == col]})
     for g, _ in sorted(genre_count.items(), key=lambda kv: -kv[1])[:6]:
         idx = [i for i, m in enumerate(movies) if g in m["genres"]]
         idx.sort(key=lambda i: -movies[i]["score"])
@@ -747,10 +1161,11 @@ def build(drive: Path, offline: bool, key: str | None, verbose: bool) -> int:
         "schema": SCHEMA,
         "built": time.strftime("%Y-%m-%d %H:%M"),
         "counts": {"movies": len(movies), "shows": len(shows),
-                   "episodes": sum(s["count"] for s in shows)},
+                   "episodes": sum(s["count"] for s in shows), "home": len(home)},
         "movies": movies,
         "shows": shows,
-        "letters": {"movie": letters(movies), "show": letters(shows)},
+        "home": home,
+        "letters": {"movie": letters(movies), "show": letters(shows), "home": decades(home)},
         "rows": rows,
         "genres": sorted(genre_count),
     }
@@ -761,7 +1176,7 @@ def build(drive: Path, offline: bool, key: str | None, verbose: bool) -> int:
     man_path.write_text(json.dumps(art_manifest))
 
     # drop art for items that no longer exist
-    live = {f"{kind}/{it['k']}" for it in movies + shows for kind in "tpb"}
+    live = {f"{kind}/{it['k']}" for it in movies + shows + home for kind in "tpb"}
     live |= {f"e/{e['k']}" for s in shows for se in s["seasons"] for e in se["episodes"]}
     for kind in ART:
         for f in (art_dir / kind).glob("*.jpg") if (art_dir / kind).exists() else []:
@@ -784,6 +1199,8 @@ SECTIONS = [
     ("art", "MISSING ART / INFO"),
     ("naming", "NAMING"),
     ("duplicate", "DUPLICATES"),
+    ("convert", "FAMILY VIDEOS TO CONVERT — run prep with --convert-home (at home; originals kept)"),
+    ("undated", "FAMILY VIDEOS WITH NO DATE"),
     ("override", "OVERRIDES NOT USED"),
     ("offline", "NO METADATA (offline run)"),
 ]
@@ -794,7 +1211,8 @@ def render_report(drive: Path, lib: dict, problems: list, tmdb) -> str:
     size = sum(f.stat().st_size for f in (drive / PKG / "art").rglob("*.jpg")) if (drive / PKG / "art").exists() else 0
     lines = [
         f"Drive-In prep — {drive}",
-        f"built {lib['built']}: {c['movies']} movies, {c['shows']} shows, {c['episodes']} episodes; "
+        f"built {lib['built']}: {c['movies']} movies, {c['shows']} shows, {c['episodes']} episodes, "
+        f"{c.get('home', 0)} family videos; "
         f"art {size / 1e6:.0f} MB" + (f"; {tmdb.calls} TMDB calls" if tmdb else ""),
         "",
     ]
@@ -841,6 +1259,10 @@ def main() -> int:
     ap.add_argument("drive", type=Path, help="mount point of the USB drive")
     ap.add_argument("--offline", action="store_true", help="skip TMDB; names from files, no art")
     ap.add_argument("--report", action="store_true", help="print the last report and exit")
+    ap.add_argument("--convert-home", action="store_true",
+                    help="first re-encode family videos the Roku can't play (H.264/AAC MP4); originals are moved, not deleted")
+    ap.add_argument("--originals", type=Path, default=Path.home() / "drivein-originals",
+                    help="where --convert-home moves the originals (default ~/drivein-originals)")
     ap.add_argument("-v", "--verbose", action="store_true")
     a = ap.parse_args()
     drive = a.drive.resolve()
@@ -850,6 +1272,10 @@ def main() -> int:
         r = drive / PKG / "report.txt"
         print(r.read_text() if r.exists() else "No report yet — run prep first.")
         return 0
+    if a.convert_home:
+        print(f"Converting family videos on {drive}; originals go to {a.originals}")
+        if convert_home(drive, a.originals.expanduser().resolve()):
+            print("Some conversions failed or were skipped (see above); continuing with prep.")
     key = None if a.offline else tmdb_key()
     if not a.offline and not key:
         sys.exit("No TMDB key. Put it in ~/.config/drivein/tmdb_key (free at themoviedb.org → Settings → API), "

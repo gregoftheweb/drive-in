@@ -2,6 +2,7 @@
 <component name="NavBar" extends="Group">
   <interface>
     <field id="index" type="integer" value="0" onChange="draw"/>
+    <field id="names" type="array" onChange="build"/>
     <field id="selected" type="integer" alwaysNotify="true"/>
     <field id="exitDown" type="boolean" alwaysNotify="true"/>
     <function name="enter"/>

@@ -1,4 +1,4 @@
-' Screen stack + library loading. Tabs (home, movies, tv, search, settings) sit at the
+' Screen stack + library loading. Tabs (home, movies, tv, [family videos], search, settings) sit at the
 ' bottom of the stack; details / show / player are pushed on top and popped with Back.
 
 sub init()
@@ -59,8 +59,12 @@ sub onLibrary()
     m.lib = m.task.lib
     m.root = m.task.root
     m.message.visible = false
+    if m.lib.home <> invalid and m.lib.home.count() > 0
+        m.tabNames = ["home", "movies", "tv", "family videos", "search", "settings"]
+        m.nav.names = m.tabNames
+    end if
     m.nav.visible = true
-    showTab(0)
+    showTab(1)                                      ' start on movies: it's where we go most of the time
 end sub
 
 ' ---------------------------------------------------------------- tabs
@@ -85,6 +89,24 @@ function tabScreen(i as integer) as object
         s.kind = "show"
         s.letters = m.lib.letters.show
         s.content = m.task.showContent
+    else if name = "family videos"
+        s = CreateObject("roSGNode", "GridScreen")
+        s.heading = "family videos"
+        s.kind = "home"
+        ' decade rail: keys "1940", "2000", "?" -> labels "40s", "00s", "?"
+        keys = []
+        for each k in m.lib.letters.home
+            keys.push(k)
+        end for
+        keys.sort()
+        labels = []
+        for each k in keys
+            if k = "?" then labels.push("?") else labels.push(Right(k, 2) + "s")
+        end for
+        s.railChars = keys
+        s.railLabels = labels
+        s.letters = m.lib.letters.home
+        s.content = m.task.homeContent
     else if name = "search"
         s = CreateObject("roSGNode", "SearchScreen")
         s.root = m.root
@@ -150,11 +172,12 @@ end sub
 sub onAction(ev as object)
     a = ev.getData()
     if a.do = "open"
-        if a.kind = "movie"
+        if a.kind = "movie" or a.kind = "home"
             d = CreateObject("roSGNode", "DetailsScreen")
             d.root = m.root
-            d.item = m.lib.movies[a.i]
+            d.kind = a.kind
             d.idx = a.i
+            if a.kind = "home" then d.item = m.lib.home[a.i] else d.item = m.lib.movies[a.i]
             push(d)
         else if a.kind = "show"
             sh = CreateObject("roSGNode", "ShowScreen")
@@ -174,8 +197,9 @@ end sub
 sub play(a as object)
     p = CreateObject("roSGNode", "PlayerScreen")
     items = []
-    if a.kind = "movie"
-        mv = m.lib.movies[a.i]
+    if a.kind = "movie" or a.kind = "home"
+        mv = invalid
+        if a.kind = "home" then mv = m.lib.home[a.i] else mv = m.lib.movies[a.i]
         items.push({ k: mv.k, url: m.root + mv.path, title: mv.title, line2: metaLine(mv), d: mv.runtime })
         p.request = { items: items, index: 0, from: a.from, show: "" }
     else
@@ -218,8 +242,8 @@ function continueRow() as object
     for each k in started
         ref = m.byK[k]
         if ref <> invalid
-            if ref.kind = "movie"
-                entries.push({ t: started[k].t, kind: "movie", i: ref.i, frac: started[k].p / started[k].d, k: k })
+            if ref.kind = "movie" or ref.kind = "home"
+                entries.push({ t: started[k].t, kind: ref.kind, i: ref.i, frac: started[k].p / started[k].d, k: k })
             else if not seenShow.doesExist(ref.show.toStr())
                 seenShow[ref.show.toStr()] = true
                 entries.push({ t: started[k].t, kind: "show", i: ref.show, frac: started[k].p / started[k].d, s: ref.s, e: ref.e })
@@ -240,8 +264,8 @@ function continueRow() as object
         if row.getChildCount() >= 20 then exit for
         c = CreateObject("roSGNode", "ContentNode")
         c.addFields({ kind: en.kind, idx: en.i, k: "", playable: true, progress: en.frac, line2: "" })
-        if en.kind = "movie"
-            it = m.lib.movies[en.i]
+        if en.kind = "movie" or en.kind = "home"
+            if en.kind = "home" then it = m.lib.home[en.i] else it = m.lib.movies[en.i]
             c.line2 = fmtDuration(int(it.runtime * (1 - en.frac))) + " left"
         else
             it = m.lib.shows[en.i]
@@ -265,6 +289,9 @@ function keyIndex() as object
     for i = 0 to m.lib.movies.count() - 1
         idx[m.lib.movies[i].k] = { kind: "movie", i: i }
     end for
+    for i = 0 to m.lib.home.count() - 1
+        idx[m.lib.home[i].k] = { kind: "home", i: i }
+    end for
     for i = 0 to m.lib.shows.count() - 1
         sh = m.lib.shows[i]
         idx[sh.k] = { kind: "show", i: i }
@@ -287,6 +314,10 @@ function searchIndex() as object
     for i = 0 to m.lib.shows.count() - 1
         it = m.lib.shows[i]
         out.push({ kind: "show", i: i, ft: it.ft, s: it.search, sk: it.sort, title: it.title, year: it.year, thumb: it.thumb, playable: true })
+    end for
+    for i = 0 to m.lib.home.count() - 1
+        it = m.lib.home[i]
+        out.push({ kind: "home", i: i, ft: it.ft, s: it.search, sk: it.sort, title: it.title, year: it.year, thumb: it.thumb, playable: it.playable })
     end for
     return out
 end function

@@ -5,6 +5,7 @@
     <field id="status" type="string"/>
     <field id="root" type="string"/>
     <field id="movieContent" type="node"/>
+    <field id="homeContent" type="node"/>
     <field id="showContent" type="node"/>
     <field id="rowNodes" type="array"/>
     <field id="lib" type="assocarray"/>

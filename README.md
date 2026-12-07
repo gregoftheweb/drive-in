@@ -3,6 +3,24 @@
 **A good-looking movie and TV browser for a USB drive plugged into a Roku.** No server, no
 account, no internet at the TV: posters, synopses, search and resume, straight off the drive.
 
+> ### ▶ Start here: [AI-PREP-BRIEF.md](AI-PREP-BRIEF.md)
+>
+> **That file is the setup.** Give it to your AI assistant (Claude, ChatGPT, Codex, Gemini, or whichever
+> you use) and say *"Let's prepare my Drive-In drive."*
+>
+> It asks where your movies, TV shows and family videos are, then works through them with you:
+> - fixes names and missing years, and matches every title;
+> - puts TV episodes in the right order;
+> - finds the right posters;
+> - converts files the Roku can't play;
+> - dates and draws posters for your family videos;
+> - installs the app on your Roku.
+>
+> It keeps prompting you until every video plays and every title is complete. If your assistant can't run
+> commands, it gives you each one to run and you paste back the output.
+>
+> The rest of this README explains how it works, and how to do it all by hand.
+
 ## Why this exists
 
 My wife hates Plex. Not "isn't a fan": *hates*. Nobody, including her, can fully explain
@@ -65,7 +83,7 @@ folder to the drive. The Roku app never guesses; it reads the folder and draws i
   - Node.js 18+ (to build and install the Roku app)
 - A free **TMDB API key or read access token**: themoviedb.org → Settings → API.
 
-## Quick start
+## Quick start (by hand)
 
 ### 1. Lay out the drive the Plex way
 
@@ -124,11 +142,18 @@ Edit `.drivein/overrides.json` on the drive (prep never overwrites it), then run
   "TV Shows/The Tick":              { "tmdb": 14540 },
   "Movies/Home Movie.mp4":          { "title": "Summer 1987", "year": 1987,
                                       "overview": "At the lake.", "poster": "Movies/home.jpg" },
+  "Movies/Fan Edit.mp4":            { "tmdb": "none", "title": "My Fan Edit",
+                                      "overview": "...", "poster": ".drivein/posters/fan.jpg" },
   "Movies/Some Sample.mp4":         { "skip": true }
 }
 ```
 
-Keys are the paths shown in the report. `poster.jpg` / `fanart.jpg` next to a video (Plex
+Episode files take overrides too: `"tmdb_ep": "S00E01"` reads that TMDB episode's info while
+the file keeps its own number (DVD order), `"tmdb_movie": ID` uses a TMDB movie for the episode
+(TV-movie series), and `"title"`, `"overview"`, `"still"` (16:9 image) set it by hand.
+
+Keys are the paths shown in the report. `"tmdb": "none"` means "not on TMDB": no lookup,
+only the override's own title, year, overview, genres and poster are used. `poster.jpg` / `fanart.jpg` next to a video (Plex
 style) are used too.
 
 ### 5. Install the app on the Roku
@@ -151,6 +176,55 @@ A sideloaded app stays installed through restarts. A Roku holds one sideloaded a
 Drive-In finds it within a couple of seconds.
 
 A printable step-by-step version is in [Docs/roku-install-guide.md](Docs/roku-install-guide.md).
+
+## Family Videos
+
+Put your own videos in a top-level `Home Videos` folder (also `Home Movies`, `Family Videos`,
+`Family Movies`). They get their own **family videos** tab, sorted oldest to newest, with a decade rail.
+The tab only appears when the drive has such a folder.
+
+**Naming.** Prep reads a date and a title from each file name. It never renames anything.
+
+| Name | Date | Title |
+|---|---|---|
+| `1994 - New House Tour.mp4` | 1994 | New House Tour |
+| `1999.02.26 - Sam and the Dog.mp4` | 1999.02.26 | Sam and the Dog |
+| `1998-March-First Ultrasound.mp4` | 1998.03 | First Ultrasound |
+| `2001.06-2001.07  Family Summer.mp4` | 2001.06 – 2001.07 | Family Summer |
+| `Cousin's Wedding Dancing-15.mp4` | 2015 | Cousin's Wedding Dancing |
+| `2004.01  Cabin Skiing-26.mp4` | 2004.01 | Cabin Skiing |
+
+- A **leading date** wins: `YYYY`, `YYYY.MM`, `YYYY.MM.DD`, `YYYY-Month`, or a range of those.
+- With no leading date, a trailing `-N`/`-NN` is the year (`-3` = 2003, `-15` = 2015).
+- With a leading date, a trailing `-NN` is a disc or chapter number, and prep drops it.
+- Otherwise prep uses any full year in the name. If there's none, the video shows as **undated**
+  and the report lists it.
+- A subfolder (`Home Videos/Grandma/`) is a collection. It gets its own row on the home screen.
+
+**Posters.** Prep checks 12 frames between 0:20 and 4:00 and picks the sharpest, well-lit one.
+It keeps the frame's colours and draws ink edge lines on top. Below the frame is a band with
+the date and title, and the date is coloured by decade. Art is only made again when the file or
+its override changes. To choose the moment yourself, add `"frame": 95` (seconds). To use your
+own image, add `"poster"`.
+
+**Overrides** (keyed by path, as for movies): `year`, `date` (`"2011.06"`), `title`,
+`overview`, `frame`, `poster`, `skip`.
+
+```json
+"Home Videos/Grandma/99 and a half birthday.MOV": {"year": 2011}
+```
+
+**Converting.** Phone and camcorder files are often HEVC, AVI or MJPEG, which a Roku may not play.
+The report lists them under FAMILY VIDEOS TO CONVERT. To fix them, run this at home:
+
+```sh
+python3 prep/drivein_prep.py /run/media/you/DRIVE --convert-home --originals ~/drivein-originals
+```
+
+Each file is re-encoded to an MP4 with H.264 video and AAC audio. Video that is already H.264 is
+copied as it is, and the resolution never changes. Each new file is checked against the original's
+length. The original is then moved to `--originals/<same path>`. Nothing is deleted.
+Prep checks free space first and stops if the drive is too full.
 
 ## Will my files play?
 
@@ -202,6 +276,8 @@ tools/sim.sh             browser simulator
 tools/reencode.sh        convert unplayable files to H.264
 tools/make_images.py     regenerate icons, splash and UI bitmaps
 tests/                   prep unit tests, fake-drive generator
+AI-PREP-BRIEF.md         the setup playbook for you and your AI assistant
+AGENTS.md                notes for AI assistants changing Drive-In itself
 Docs/                    design notes, install guide
 ```
 

@@ -58,10 +58,15 @@ sub draw()
     end for
 end sub
 
+function homeCount(c as object) as string
+    if c.home = invalid or c.home = 0 then return ""
+    return "  ·  " + c.home.toStr() + " family videos"
+end function
+
 sub drawInfo()
     i = m.top.info
     c = i.counts
-    m.lib.text = c.movies.toStr() + " movies  ·  " + c.shows.toStr() + " shows  ·  " + c.episodes.toStr() + " episodes" + chr(10) + "prepared " + i.built + "  ·  drive " + i.root
+    m.lib.text = c.movies.toStr() + " movies  ·  " + c.shows.toStr() + " shows  ·  " + c.episodes.toStr() + " episodes" + homeCount(c) + chr(10) + "prepared " + i.built + "  ·  drive " + i.root
 end sub
 
 function onKeyEvent(key as string, press as boolean) as boolean

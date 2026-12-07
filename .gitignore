@@ -4,3 +4,6 @@ out/
 __pycache__/
 *.pyc
 .drivein/
+
+# personal working files (library listings, family names) — never commit
+Docs/local/
