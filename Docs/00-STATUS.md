@@ -30,6 +30,9 @@
   - Home has 3 random tag rows (tags with 8+ titles), picked fresh each visit, and a "christmas" row on
     top from Dec 1 to 26.
   - The maintainer's drive is fully tagged. The brief has a tagging step (9b).
+- **Voice search** (0.11): the search keyboard takes voice (hold the mic button). Voice needs internet, so
+  when the Roku is offline a line under the keyboard says to type instead. Test voice on the TV; the
+  simulator can't do voice.
 - **Simulator:** `tools/sim/slim.py` shrinks the art so a full drive fits the simulator's 32 MB.
 - **Prep overrides:**
   - Movies: `"tmdb": "none"` for films set up by hand.

@@ -61,7 +61,9 @@ v3 adds tags: movies and shows may carry `tags` (in the order given in tags.json
    `Home Videos` folder; see README, "Family Videos").
 2. **Movies / TV** — A–Z poster grid (7 across, whole rows only) with a `# A … Z` rail on the
    right; letters without titles dimmed and skipped.
-3. **Search** — on-screen keyboard left, live results grid right. Ranking: title prefix >
+3. **Search** — on-screen keyboard left (DynamicMiniKeyboard: letters, digits and voice: hold the mic
+   button), live results grid right. Voice needs Roku's servers, so a line under the keyboard says when the
+   box has no internet (checked every 5 s); typing always works. Ranking: title prefix >
    title word prefix > cast/director > genre/year.
 4. **Movie details** — backdrop, poster, year · runtime · rating · genres, overview, cast,
    tag pills (family name, then its tags; up from the buttons), `play` / `resume 1:12:04` / `from start`.

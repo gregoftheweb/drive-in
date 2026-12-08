@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Keyboard left, live results right. Matches titles, cast, director, year, genre, tag.
+<!-- Keyboard left (letters, digits, and voice: hold the mic button), live results right.
+     Voice needs Roku's servers; the line under the keyboard says when there's no internet. Matches titles, cast, director, year, genre, tag.
      When the text is exactly a tag (e.g. from a tag pill), only titles with that tag are shown. -->
 <component name="SearchScreen" extends="Group">
   <interface>
@@ -13,7 +14,9 @@
   <script type="text/brightscript" uri="pkg:/components/common.brs"/>
   <script type="text/brightscript" uri="pkg:/components/SearchScreen.brs"/>
   <children>
-    <MiniKeyboard id="kb" translation="[80,170]"/>
+    <DynamicMiniKeyboard id="kb" translation="[80,170]"/>
+    <Label id="voice" translation="[80,900]" width="620" wrap="true" maxLines="3"/>
+    <Timer id="netTimer" duration="5" repeat="true"/>
     <Label id="hint" translation="[760,190]" width="1060" wrap="true"/>
     <Label id="count" translation="[760,170]" width="1060"/>
     <Group clippingRect="[-12,-12,1090,820]" translation="[760,232]">
