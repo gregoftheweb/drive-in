@@ -28,6 +28,7 @@ sub init()
 
     m.stack = []
     m.tabs = {}
+    m.lastLucky = ""
     m.tabNames = ["home", "movies", "tv", "search", "settings"]
 
     m.task = CreateObject("roSGNode", "LibraryTask")
@@ -172,26 +173,52 @@ end sub
 sub onAction(ev as object)
     a = ev.getData()
     if a.do = "open"
-        if a.kind = "movie" or a.kind = "home"
-            d = CreateObject("roSGNode", "DetailsScreen")
-            d.root = m.root
-            d.kind = a.kind
-            d.idx = a.i
-            if a.kind = "home" then d.item = m.lib.home[a.i] else d.item = m.lib.movies[a.i]
-            push(d)
-        else if a.kind = "show"
-            sh = CreateObject("roSGNode", "ShowScreen")
-            sh.root = m.root
-            sh.idx = a.i
-            sh.item = m.lib.shows[a.i]
-            push(sh)
-        end if
+        openItem(a.kind, a.i)
+    else if a.do = "lucky"
+        pick = luckyPick()
+        if pick <> invalid then openItem(pick.kind, pick.i)
     else if a.do = "play"
         play(a)
     else if a.do = "back"
         if m.stack.count() > 1 then pop()
     end if
 end sub
+
+sub openItem(kind as string, i as integer)
+    if kind = "movie" or kind = "home"
+        d = CreateObject("roSGNode", "DetailsScreen")
+        d.root = m.root
+        d.kind = kind
+        d.idx = i
+        if kind = "home" then d.item = m.lib.home[i] else d.item = m.lib.movies[i]
+        push(d)
+    else if kind = "show"
+        sh = CreateObject("roSGNode", "ShowScreen")
+        sh.root = m.root
+        sh.idx = i
+        sh.item = m.lib.shows[i]
+        push(sh)
+    end if
+end sub
+
+' I'm feeling lucky: any playable movie or any show, each title equally likely, never the same twice running
+function luckyPick() as object
+    pool = []
+    for i = 0 to m.lib.movies.count() - 1
+        if m.lib.movies[i].playable <> false then pool.push({ kind: "movie", i: i })
+    end for
+    for i = 0 to m.lib.shows.count() - 1
+        pool.push({ kind: "show", i: i })
+    end for
+    if pool.count() = 0 then return invalid
+    for tries = 1 to 5
+        pick = pool[Rnd(pool.count()) - 1]
+        key = pick.kind + pick.i.toStr()
+        if key <> m.lastLucky or pool.count() = 1 then exit for
+    end for
+    m.lastLucky = key
+    return pick
+end function
 
 ' a = {do:"play", kind:"movie", i, from} or {do:"play", kind:"episode", i: show, s: season idx, e: episode idx, from}
 sub play(a as object)

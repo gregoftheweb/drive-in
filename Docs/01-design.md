@@ -49,7 +49,8 @@ removed) and `playable` / `why`.
 
 ## App screens
 
-1. **Home** — rows: continue watching, recently added, a few genre rows; top nav
+1. **Home** — an "i'm feeling lucky" button (top right, up from the first row) opens a random
+   playable movie or show; rows: continue watching, recently added, a few genre rows; top nav
    `home · movies · tv · family videos · search · settings` (family videos only when the drive has a
    `Home Videos` folder; see README, "Family Videos").
 2. **Movies / TV** — A–Z poster grid (7 across, whole rows only) with a `# A … Z` rail on the
