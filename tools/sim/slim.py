@@ -7,19 +7,48 @@ of MB, so this copies library.json and re-encodes the art at simulator quality (
 paths in library.json still work; the Poster nodes scale the smaller images up).
 
 Usage: slim.py DRIVE OUT [MAX_VIDEO_MB]
+
+SIM_SHOTS=N (store screenshots) instead keeps N of the best-rated movies and a few shows, with no family
+videos (they're private), at full art quality, and rebuilds library.json for just those.
 """
+import json
 import os
 import shutil
 import sys
 
 from PIL import Image
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "prep"))
+import drivein_prep as prep  # noqa: E402
+
 # art folder -> (max width, max height, jpeg quality)
 SIZES = {"t": (200, 300, 55), "p": (200, 300, 55), "b": (480, 270, 45), "e": (240, 135, 45)}
 
 
+def shots(drive: str, out: str, n: int) -> None:
+    """A screenshot library: n top-rated movies + 6 shows with full art; no family videos."""
+    pkg = os.path.join(drive, ".drivein")
+    lib = json.load(open(os.path.join(pkg, "library.json")))
+    def full(it):
+        return all(it.get(k) and os.path.exists(os.path.join(drive, it[k])) for k in ("thumb", "poster", "backdrop"))
+    movies = sorted((m for m in lib["movies"] if full(m) and m.get("tmdb")), key=lambda m: -m.get("score", 0))[:n]
+    shows = sorted((s for s in lib["shows"] if full(s)), key=lambda s: -s.get("score", 0))[:6]
+    new = prep.assemble(movies, shows, [], prep.load_vocab())
+    os.makedirs(os.path.join(out, ".drivein"), exist_ok=True)
+    json.dump(new, open(os.path.join(out, ".drivein", "library.json"), "w"), ensure_ascii=False)
+    arts = [it[k] for it in movies + shows for k in ("thumb", "poster", "backdrop")]
+    arts += [ep["still"] for s in shows for se in s["seasons"] for ep in se["episodes"] if ep.get("still")]
+    for rel in arts:
+        if os.path.exists(os.path.join(drive, rel)):
+            os.makedirs(os.path.dirname(os.path.join(out, rel)), exist_ok=True)
+            shutil.copy2(os.path.join(drive, rel), os.path.join(out, rel))
+
+
 def main():
     drive, out = sys.argv[1], sys.argv[2]
+    if os.environ.get("SIM_SHOTS"):
+        shots(drive, out, int(os.environ["SIM_SHOTS"]))
+        return
     max_video = int(sys.argv[3]) if len(sys.argv) > 3 else 0
     pkg = os.path.join(drive, ".drivein")
     dst = os.path.join(out, ".drivein")

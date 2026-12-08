@@ -24,3 +24,16 @@ be updated**, so keep both halves of the backup below.
    15.1.0** (RSG 1.3 needs it) → run *Static Analysis* and
    *Channel Behavior Analysis* there too → submit. The checklist is
    [store-checklist.md](store-checklist.md).
+
+## Store screenshots
+
+1. `SIM_SHOTS=60 tools/sim.sh /path/to/library`: a library of the 60 best-rated TMDB-matched movies and
+   6 shows with full-quality art and **no family videos** (the listing is public).
+2. Keep the simulator window on screen (a hidden window isn't drawn). In the page's console:
+   `shot = async n => fetch('/shot?name='+n, {method:'POST', body: await new Promise(r =>
+   document.getElementById('display').toBlob(r, 'image/png'))})`; then `brs.sendKeyPress('down')` etc.
+   to move, and `shot('1-movies')` saves `build/shots/1-movies.png` at 1920×1080.
+   `brs.umountExt()` shows the start screen.
+3. Convert to JPEG (the dashboard rejects PNGs around 2 MB with a misleading "not 1920 x 1080") and
+   upload up to six under Store assets. The current set is in `Docs/local/store-shots/`.
+

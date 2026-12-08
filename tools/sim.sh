@@ -3,6 +3,7 @@
 # Usage: tools/sim.sh DRIVE [PORT]   (an unprepared DRIVE shows the app's "not prepared" screen)
 # The simulator takes at most 32 MB of drive, so tools/sim/slim.py copies library.json with the art
 # re-encoded small. Videos under SIM_MAX_MB (default 0 = none) are added if they still fit.
+# SIM_SHOTS=60 builds a smaller library at full art quality instead, for store screenshots (see slim.py).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 drive=${1:?usage: tools/sim.sh DRIVE [PORT]}
