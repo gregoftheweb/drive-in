@@ -6,8 +6,18 @@
     <Rectangle id="bg" width="1920" height="1080" color="0x0A0D12FF"/>
     <Group id="screens"/>
     <Group id="message">
-      <Label id="msgTitle" translation="[0,430]" width="1920" horizAlign="center" text="drive-in"/>
-      <Label id="msgBody" translation="[360,520]" width="1200" horizAlign="center" wrap="true"/>
+      <Label id="msgTitle" translation="[0,300]" width="1920" horizAlign="center" text="drive-in"/>
+      <Label id="msgBody" translation="[360,392]" width="1200" horizAlign="center" wrap="true"/>
+      <!-- where to get the drive prep: shown when there's no drive, or the drive isn't prepared -->
+      <Group id="setup" translation="[560,560]" visible="false">
+        <Rectangle width="800" height="300" color="0x151B25FF"/>
+        <Poster uri="pkg:/images/setup-qr.png" translation="[20,20]" width="260" height="260"/>
+        <Label id="setupHead" translation="[320,40]" width="460" text="new to drive-in?"/>
+        <Label id="setupBody" translation="[320,92]" width="460" wrap="true"
+          text="preparing a drive is free. scan the code with your phone, or go to"/>
+        <Label id="setupUrl" translation="[320,190]" width="460" text="github.com/gregoftheweb/drive-in"/>
+        <Label id="setupTail" translation="[320,232]" width="460" text="and follow &quot;start here&quot;."/>
+      </Group>
     </Group>
   </children>
 </component>

@@ -54,6 +54,10 @@ v3 adds tags: movies and shows may carry `tags` (in the order given in tags.json
 
 ## App screens
 
+0. **Start** — "looking for the movie drive…", then "plug in the movie drive." or "this drive hasn't been
+   prepared yet". In those cases (and for an unreadable library) a panel says "new to drive-in?" with the
+   repo address and a QR code to it, so people can find the prep.
+
 1. **Home** — an "i'm feeling lucky" button (top right, up from the first row) opens a random
    playable movie or show; rows: continue watching, recently added, 3 random tag rows (tags with 8+
    titles, a new pick each visit), a few genre rows; Dec 1–26 a "christmas" row on top; top nav

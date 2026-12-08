@@ -25,6 +25,18 @@ sub init()
     m.msgBody.font = font(28)
     m.msgBody.color = t.muted
     m.msgBody.text = "looking for the movie drive…"
+    m.setup = m.top.findNode("setup")
+    sh = m.top.findNode("setupHead")
+    sh.font = font(30, true)
+    sh.color = t.text
+    for each id in ["setupBody", "setupTail"]
+        l = m.top.findNode(id)
+        l.font = font(22)
+        l.color = t.muted
+    end for
+    m.setupUrl = m.top.findNode("setupUrl")
+    m.setupUrl.font = font(22, true)
+    m.setupUrl.color = accent()
 
     m.stack = []
     m.tabs = {}
@@ -38,13 +50,15 @@ end sub
 
 sub onPalette()
     m.msgTitle.color = accent()
+    m.setupUrl.color = accent()
     CreateObject("roRegistrySection", "settings").write("palette", m.global.palette)
 end sub
 
 sub onStatus()
     s = m.task.status
+    m.setup.visible = (s = "nodrive" or s = "nopackage" or s = "badpackage")
     if s = "nodrive"
-        m.msgBody.text = "plug in the movie drive"
+        m.msgBody.text = "plug in the movie drive."
     else if s = "nopackage"
         m.msgBody.text = "this drive hasn't been prepared yet." + chr(10) + "run drive-in prep on it at home, then plug it back in."
     else if s = "badpackage"
