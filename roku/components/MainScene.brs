@@ -56,6 +56,7 @@ end sub
 
 sub onStatus()
     s = m.task.status
+    if s <> "ready" and m.lib <> invalid then teardown()
     m.setup.visible = (s = "nodrive" or s = "nopackage" or s = "badpackage")
     if s = "nodrive"
         m.msgBody.text = "plug in the movie drive."
@@ -63,6 +64,8 @@ sub onStatus()
         m.msgBody.text = "this drive hasn't been prepared yet." + chr(10) + "run drive-in prep on it at home, then plug it back in."
     else if s = "badpackage"
         m.msgBody.text = "the library on this drive can't be read." + chr(10) + "run drive-in prep on it again."
+    else if s = "removed"
+        m.msgBody.text = "the movie drive was unplugged."
     else if s = "loading"
         m.msgBody.text = "loading library…"
     else if s = "ready"
@@ -70,8 +73,27 @@ sub onStatus()
     end if
 end sub
 
+' The drive went away (or was swapped): close everything, saving playback, and go back to the start
+' screen. onLibrary builds it all again when a drive is ready.
+sub teardown()
+    for each s in m.stack
+        if s.subtype() = "PlayerScreen" then s.callFunc("finish")
+        m.screens.removeChild(s)
+    end for
+    m.stack = []
+    m.tabs = {}
+    m.lib = invalid
+    m.byK = invalid
+    m.lastLucky = ""
+    m.nav.visible = false
+    m.message.visible = true
+    m.top.setFocus(true)
+end sub
+
 sub onLibrary()
     m.lib = m.task.lib
+    m.tabNames = ["home", "movies", "tv", "search", "settings"]
+    m.nav.names = m.tabNames
     m.root = m.task.root
     m.message.visible = false
     tf = m.lib.tagfam
@@ -464,6 +486,7 @@ end function
 function onKeyEvent(key as string, press as boolean) as boolean
     if not press then return false
     if key = "back"
+        if m.lib = invalid then return false            ' start screen (no library): back leaves the app
         if m.stack.count() > 1
             pop()
             return true

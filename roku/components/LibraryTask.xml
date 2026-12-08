@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Finds a USB volume with .drivein/library.json, parses it and builds the content trees. -->
+<!-- Finds a USB volume with .drivein/library.json, parses it and builds the content trees, then watches
+     for the drive being unplugged and starts over (status "removed", then "nodrive"/"loading"/...). -->
 <component name="LibraryTask" extends="Task">
   <interface>
     <field id="status" type="string"/>
