@@ -35,7 +35,13 @@ sub onText()
     end if
     words = q.split(" ")
     hits = []
+    exact = "|" + q + "|"
     for each it in m.top.index
+        if it.tg <> invalid and Instr(1, it.tg, exact) > 0 then hits.push({ key: "0" + it.sk, it: it })
+    end for
+    isTag = hits.count() > 0
+    for each it in m.top.index
+        if isTag then exit for
         hay = " " + it.s + " "
         ok = true
         for each w in words
@@ -57,7 +63,7 @@ sub onText()
     hits.sortBy("key")
     root = CreateObject("roSGNode", "ContentNode")
     for each h in hits
-        if root.getChildCount() >= 60 then exit for
+        if root.getChildCount() >= 60 and not isTag then exit for
         it = h.it
         c = root.createChild("ContentNode")
         c.addFields({ kind: it.kind, idx: it.i, k: "", playable: it.playable, progress: 0.0, line2: "" })
@@ -72,7 +78,11 @@ sub onText()
     m.results.content = root
     m.hint.visible = false
     n = hits.count()
-    if n = 0
+    if isTag
+        unit = " titles"
+        if n = 1 then unit = " title"
+        m.count.text = n.toStr() + unit + " tagged " + chr(34) + m.kb.text + chr(34)
+    else if n = 0
         m.count.text = "nothing matches " + chr(34) + m.kb.text + chr(34)
     else if n = 1
         m.count.text = "1 match"
@@ -81,6 +91,12 @@ sub onText()
     else
         m.count.text = n.toStr() + " matches"
     end if
+end sub
+
+' opened from a tag pill: type the tag in and start on the results
+sub onQuery()
+    m.kb.text = m.top.query
+    m.wasResults = true
 end sub
 
 sub onSelect()

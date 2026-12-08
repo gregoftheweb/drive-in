@@ -64,8 +64,9 @@ v3 adds tags: movies and shows may carry `tags` (in the order given in tags.json
 3. **Search** — on-screen keyboard left, live results grid right. Ranking: title prefix >
    title word prefix > cast/director > genre/year.
 4. **Movie details** — backdrop, poster, year · runtime · rating · genres, overview, cast,
-   tags as "family › tag", `play` / `resume 1:12:04` / `from start` / `tags`. `tags` lists the title's tags
-   with counts; choosing one opens that tag's A–Z grid (movies and shows together).
+   tag pills (family name, then its tags; up from the buttons), `play` / `resume 1:12:04` / `from start`.
+   OK on a pill opens search with the tag typed in; when the query is exactly a tag, search shows every
+   title with it (movies and shows) and nothing else. Back returns to the title.
 5. **Show** — seasons list left, episodes (still, number, title, overview) right.
 6. **Player** — Roku Video node; position saved every 10 s; next episode offered at end.
 7. **Settings** — accent palette swatches: Tron Aqua (default) #23C8FF, McLaren #FF8700,

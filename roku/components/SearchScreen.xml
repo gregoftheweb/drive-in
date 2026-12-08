@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Keyboard left, live results right. Matches titles, cast, director, year, genre. -->
+<!-- Keyboard left, live results right. Matches titles, cast, director, year, genre, tag.
+     When the text is exactly a tag (e.g. from a tag pill), only titles with that tag are shown. -->
 <component name="SearchScreen" extends="Group">
   <interface>
     <field id="root" type="string"/>
     <field id="index" type="array"/>
+    <field id="query" type="string" onChange="onQuery"/>
     <field id="action" type="assocarray" alwaysNotify="true"/>
     <function name="takeFocus"/>
     <function name="refresh"/>

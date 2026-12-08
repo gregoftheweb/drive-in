@@ -25,8 +25,8 @@
     source, format, audience & occasion).
   - Tags live in `DRIVE/.drivein/tags.json`, which the AI writes and prep only reads and checks.
     Library schema 3.
-  - The details page shows "family › tag". Its `tags` button lists the tags with counts, and choosing one
-    opens a grid of every movie and show with that tag. Search matches tags.
+  - The details page shows the tags as pills: the family name, then its tags. Press up from play to reach
+    them. OK on a pill opens search with that tag, and search then shows exactly the titles with it.
   - Home has 3 random tag rows (tags with 8+ titles), picked fresh each visit, and a "christmas" row on
     top from Dec 1 to 26.
   - The maintainer's drive is fully tagged. The brief has a tagging step (9b).
@@ -43,7 +43,7 @@
 1. **Test 0.11 on the TV:** run `npm run deploy -- ROKU_IP`. The maintainer is living with the tags for a
    while. Tags show up with family prefixes, and agents flagged possible additions: fan edit, sports
    drama, thriller, an asia setting, an 1700s–1800s setting.
-2. **Later tag ideas:** a mood for "feeling lucky", and a tags button on the show page.
+2. **Later tag ideas:** a mood for "feeling lucky", and pills on the show page (it shows a plain tag line).
 3. **The Roku Channel Store:** publish Drive-In formally. The maintainer has ideas for making publishing
    go smoothly; hear them first.
 4. The brief hasn't yet been tried end to end with a fresh assistant and a new user.

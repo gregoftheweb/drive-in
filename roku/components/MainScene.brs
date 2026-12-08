@@ -187,14 +187,12 @@ sub onAction(ev as object)
         if pick <> invalid then openItem(pick.kind, pick.i)
     else if a.do = "play"
         play(a)
-    else if a.do = "tags"
-        tl = CreateObject("roSGNode", "TagListScreen")
-        tl.heading = a.title
-        tl.counts = tagCounts(a.tags)
-        tl.tags = a.tags
-        push(tl)
-    else if a.do = "tag"
-        openTag(a.tag)
+    else if a.do = "search"
+        sc = CreateObject("roSGNode", "SearchScreen")
+        sc.root = m.root
+        sc.index = searchIndex()
+        sc.query = a.query
+        push(sc)
     else if a.do = "back"
         if m.stack.count() > 1 then pop()
     end if
@@ -224,35 +222,10 @@ function tagIndex() as object
     return m.lib.tagindex
 end function
 
-function tagCounts(tags as object) as object
-    out = []
-    ix = tagIndex()
-    for each t in tags
-        if ix[t] <> invalid then out.push(ix[t].items.count()) else out.push(0)
-    end for
-    return out
-end function
-
 function tagCard(ref as object) as object
     if ref[0] = "show" then return card(m.lib.shows[ref[1]], "show", ref[1])
     return card(m.lib.movies[ref[1]], "movie", ref[1])
 end function
-
-' every title with this tag, A–Z, in the poster grid
-sub openTag(t as string)
-    e = tagIndex()[t]
-    if e = invalid then return
-    root = CreateObject("roSGNode", "ContentNode")
-    for each ref in e.items
-        root.appendChild(tagCard(ref))
-    end for
-    g = CreateObject("roSGNode", "GridScreen")
-    g.heading = tagTitle(t)
-    g.kind = "tag"
-    g.letters = e.letters
-    g.content = root
-    push(g)
-end sub
 
 ' a row of up to 28 titles with the tag, in a random order
 function tagRow(t as string) as object
@@ -445,15 +418,25 @@ function keyIndex() as object
     return idx
 end function
 
+' "|spaghetti western|epic scale|" (folded like a search query), for exact tag matches in search
+function foldTags(it as object) as string
+    if it.tags = invalid or it.tags.count() = 0 then return ""
+    parts = []
+    for each t in it.tags
+        parts.push(foldQuery(t))
+    end for
+    return "|" + parts.join("|") + "|"
+end function
+
 function searchIndex() as object
     out = []
     for i = 0 to m.lib.movies.count() - 1
         it = m.lib.movies[i]
-        out.push({ kind: "movie", i: i, ft: it.ft, s: it.search, sk: it.sort, title: it.title, year: it.year, thumb: it.thumb, playable: it.playable })
+        out.push({ kind: "movie", i: i, ft: it.ft, s: it.search, sk: it.sort, title: it.title, year: it.year, thumb: it.thumb, playable: it.playable, tg: foldTags(it) })
     end for
     for i = 0 to m.lib.shows.count() - 1
         it = m.lib.shows[i]
-        out.push({ kind: "show", i: i, ft: it.ft, s: it.search, sk: it.sort, title: it.title, year: it.year, thumb: it.thumb, playable: true })
+        out.push({ kind: "show", i: i, ft: it.ft, s: it.search, sk: it.sort, title: it.title, year: it.year, thumb: it.thumb, playable: true, tg: foldTags(it) })
     end for
     for i = 0 to m.lib.home.count() - 1
         it = m.lib.home[i]

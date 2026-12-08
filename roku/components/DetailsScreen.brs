@@ -15,9 +15,7 @@ sub init()
     m.genres.font = font(23)
     m.genres.color = t.muted
     m.tags = m.top.findNode("tags")
-    m.tags.font = font(23)
-    m.tags.color = t.text
-    m.tags.lineSpacing = 6
+    m.tags.observeField("selected", "onTag")
     m.overview = m.top.findNode("overview")
     m.overview.font = font(26)
     m.overview.color = t.text
@@ -49,7 +47,7 @@ sub draw()
     m.tagline.text = LCase(it.tagline)
     m.meta.text = metaLine(it)
     m.genres.text = LCase(it.genres.join("  ·  "))
-    m.tags.text = tagLine(it)
+    if it.tags <> invalid then m.tags.tags = it.tags else m.tags.tags = []
     m.overview.text = it.overview
     cr = []
     if it.director.count() > 0 then cr.push("director  " + it.director.join(", "))
@@ -68,14 +66,22 @@ end sub
 sub layout()
     y = 0
     for each n in [m.title, m.tagline, m.meta, m.genres, m.tags, m.overview, m.credits, m.warn]
-        if n.text <> ""
+        if n.isSameNode(m.tags)
+            if m.tags.height > 0
+                m.tags.translation = [0, y]
+                m.tags.visible = true
+                y = y + m.tags.height + 22
+            else
+                m.tags.visible = false
+            end if
+        else if n.text <> ""
             n.translation = [0, y]
             n.visible = true
             r = n.boundingRect()
             gap = 18
             if n.isSameNode(m.title) then gap = 10
             if n.isSameNode(m.tagline) then gap = 22
-            if n.isSameNode(m.genres) and m.tags.text <> "" then gap = 8
+            if n.isSameNode(m.genres) and m.tags.height > 0 then gap = 14
             y = y + r.height + gap
         else
             n.visible = false
@@ -94,21 +100,33 @@ function refresh(params = invalid as dynamic) as boolean
     else
         b = [{ id: "start", label: "play" }]
     end if
-    if it.tags <> invalid and it.tags.count() > 0 then b.push({ id: "tags", label: "tags" })
     m.buttons.buttons = b
     m.posterEdge.visible = isWatched(it.k)
     return true
 end function
 
 sub onButton()
-    if m.buttons.selected = "tags"
-        m.top.action = { do: "tags", tags: m.top.item.tags, title: m.top.item.title }
-        return
-    end if
     from = 0
     if m.buttons.selected = "resume" then from = m.resumeAt
     m.top.action = { do: "play", kind: m.top.kind, i: m.top.idx, from: from }
 end sub
+
+sub onTag()
+    m.top.action = { do: "search", query: m.tags.selected }
+end sub
+
+' up from the buttons -> tag pills; down from the pills -> buttons
+function onKeyEvent(key as string, press as boolean) as boolean
+    if not press then return false
+    if key = "up" and m.buttons.isInFocusChain() and m.tags.visible
+        m.tags.setFocus(true)
+        return true
+    else if key = "down" and m.tags.isInFocusChain()
+        m.buttons.setFocus(true)
+        return true
+    end if
+    return false
+end function
 
 function takeFocus(params = invalid as dynamic) as boolean
     m.buttons.focusIndex = 0

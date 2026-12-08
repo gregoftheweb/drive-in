@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A title's tags as pills, flowed and wrapped: "western" [spaghetti western]  "mood" [epic scale] [rousing].
+     Left/right move through the pills; OK sets "selected" to the tag. -->
+<component name="TagPills" extends="Group">
+  <interface>
+    <field id="tags" type="array" onChange="build"/>
+    <field id="maxWidth" type="integer" value="1260"/>
+    <field id="height" type="integer"/>
+    <field id="selected" type="string" alwaysNotify="true"/>
+    <field id="focusIndex" type="integer" value="0"/>
+  </interface>
+  <script type="text/brightscript" uri="pkg:/components/common.brs"/>
+  <script type="text/brightscript" uri="pkg:/components/TagPills.brs"/>
+</component>
