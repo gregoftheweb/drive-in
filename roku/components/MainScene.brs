@@ -57,6 +57,7 @@ end sub
 sub onStatus()
     s = m.task.status
     if s <> "ready" and m.lib <> invalid then teardown()
+    if s = "nodrive" or s = "nopackage" or s = "badpackage" then launched()
     m.setup.visible = (s = "nodrive" or s = "nopackage" or s = "badpackage")
     if s = "nodrive"
         m.msgBody.text = "plug in the movie drive."
@@ -72,6 +73,58 @@ sub onStatus()
         onLibrary()
     end if
 end sub
+
+' AppLaunchComplete (certification): once, when the first real screen is up: the movies grid, the
+' start screen when there's no usable drive, or playback started by a deep link.
+sub launched()
+    if m.launchSignalled = true then return
+    m.launchSignalled = true
+    m.top.signalBeacon("AppLaunchComplete")
+end sub
+
+' ---------------------------------------------------------------- deep links
+
+sub onDeepLink()
+    link = m.top.deepLink
+    if link = invalid or link.contentId = invalid then return
+    if m.lib = invalid
+        m.pendingLink = link                        ' no library yet: act when it's ready
+    else
+        followLink(link)
+    end if
+end sub
+
+' contentId is an item key (the "k" in library.json). Movies, family videos and episodes play at once
+' (resuming if part-watched); a series opens its page. Unknown keys just leave the app where it is.
+' Returns true if playback started.
+function followLink(link as object) as boolean
+    if m.byK = invalid then m.byK = keyIndex()
+    ref = m.byK[link.contentId]
+    if ref = invalid then return false
+    ' close anything open on top of the tab, so Back from the link lands on the tab
+    while m.stack.count() > 1
+        pop()
+    end while
+    if ref.kind = "show"
+        openItem("show", ref.i)
+        return false
+    end if
+    if ref.kind = "episode"
+        pr = progressGet(m.lib.shows[ref.show].seasons[ref.s].episodes[ref.e].k)
+        play({ do: "play", kind: "episode", i: ref.show, s: ref.s, e: ref.e, from: resumeFrom(pr) })
+    else
+        openItem(ref.kind, ref.i)                   ' details underneath, so Back from the player lands there
+        if ref.kind = "home" then it = m.lib.home[ref.i] else it = m.lib.movies[ref.i]
+        play({ do: "play", kind: ref.kind, i: ref.i, from: resumeFrom(progressGet(it.k)) })
+    end if
+    launched()
+    return true
+end function
+
+function resumeFrom(pr as dynamic) as integer
+    if pr <> invalid and pr.w <> true and pr.p >= 60 then return pr.p
+    return 0
+end function
 
 ' The drive went away (or was swapped): close everything, saving playback, and go back to the start
 ' screen. onLibrary builds it all again when a drive is ready.
@@ -105,6 +158,12 @@ sub onLibrary()
     end if
     m.nav.visible = true
     showTab(1)                                      ' start on movies: it's where we go most of the time
+    if m.pendingLink <> invalid
+        link = m.pendingLink
+        m.pendingLink = invalid
+        if followLink(link) then return             ' a deep link into playback fires the beacon itself
+    end if
+    launched()
 end sub
 
 ' ---------------------------------------------------------------- tabs

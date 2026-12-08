@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <component name="MainScene" extends="Scene">
+  <interface>
+    <!-- {contentId: item key, mediaType: movie | episode | series | shortFormVideo}, from main.brs -->
+    <field id="deepLink" type="assocarray" onChange="onDeepLink" alwaysNotify="true"/>
+  </interface>
   <script type="text/brightscript" uri="pkg:/components/common.brs"/>
   <script type="text/brightscript" uri="pkg:/components/MainScene.brs"/>
   <children>
