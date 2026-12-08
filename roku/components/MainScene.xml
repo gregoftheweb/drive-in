@@ -22,6 +22,10 @@
         <Label id="setupUrl" translation="[320,190]" width="460" text="github.com/gregoftheweb/drive-in"/>
         <Label id="setupTail" translation="[320,232]" width="460" text="and follow &quot;start here&quot;."/>
       </Group>
+      <!-- no drive yet? a few public-domain films streamed from the Internet Archive -->
+      <ActionButtons id="demoBtn" translation="[768,900]" visible="false"/>
     </Group>
+    <Label id="demoNote" translation="[1080,62]" width="744" horizAlign="right" visible="false"
+      text="demo: public-domain films from the internet archive"/>
   </children>
 </component>

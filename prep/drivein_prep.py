@@ -854,6 +854,65 @@ def tokens(*parts) -> str:
     return " ".join(out)
 
 
+def assemble(movies: list[dict], shows: list[dict], home: list[dict], vocab: dict[str, str]) -> dict:
+    """library.json from finished items: sorts them and adds letters, home rows, genres and the tag index.
+    Also used by tools/demo/build.py for the built-in demo library."""
+    movies.sort(key=lambda m: (m["sort"], m["year"]))
+    shows.sort(key=lambda s: (s["sort"], s["year"]))
+
+    def letters(items):
+        out = {}
+        for i, it in enumerate(items):
+            out.setdefault(letter_of(it["sort"]), i)
+        return out
+
+    genre_count: dict[str, int] = {}
+    for m in movies:
+        for g in m["genres"]:
+            genre_count[g] = genre_count.get(g, 0) + 1
+    def decades(items):
+        out = {}
+        for i, it in enumerate(items):
+            out.setdefault(f"{it['year'] // 10 * 10}" if it["year"] else "?", i)
+        return out
+
+    rows = []
+    recent = sorted(range(len(movies)), key=lambda i: -movies[i]["added"])[:28]
+    if recent:
+        rows.append({"title": "recently added", "type": "movie", "items": recent})
+    recent_tv = sorted(range(len(shows)), key=lambda i: -shows[i]["added"])[:28]
+    if recent_tv:
+        rows.append({"title": "tv shows", "type": "show", "items": recent_tv})
+    if home:
+        dated = [i for i, h in enumerate(home) if h["year"]]
+        step = max(1, len(dated) / 28)
+        pick = [dated[int(j * step)] for j in range(min(28, len(dated)))]
+        rows.append({"title": "family videos", "type": "home", "items": pick, "total": len(home)})
+        for col in sorted({h["collection"] for h in home if h["collection"]}):
+            rows.append({"title": col.lower(), "type": "home",
+                         "items": [i for i, h in enumerate(home) if h["collection"] == col]})
+    for g, _ in sorted(genre_count.items(), key=lambda kv: -kv[1])[:6]:
+        idx = [i for i, m in enumerate(movies) if g in m["genres"]]
+        idx.sort(key=lambda i: -movies[i]["score"])
+        rows.append({"title": g.lower(), "type": "movie", "items": idx[:28], "total": len(idx)})
+
+    lib = {
+        "schema": SCHEMA,
+        "built": time.strftime("%Y-%m-%d %H:%M"),
+        "counts": {"movies": len(movies), "shows": len(shows),
+                   "episodes": sum(s["count"] for s in shows), "home": len(home)},
+        "movies": movies,
+        "shows": shows,
+        "home": home,
+        "letters": {"movie": letters(movies), "show": letters(shows), "home": decades(home)},
+        "rows": rows,
+        "genres": sorted(genre_count),
+        "tagfam": {t: vocab[t] for t in sorted({t for it in movies + shows for t in it.get("tags", [])})},
+        "tagindex": tag_index(movies, shows),
+    }
+    return lib
+
+
 def build(drive: Path, offline: bool, key: str | None, verbose: bool) -> int:
     pkg = drive / PKG
     pkg.mkdir(exist_ok=True)
@@ -1176,60 +1235,7 @@ def build(drive: Path, offline: bool, key: str | None, verbose: bool) -> int:
         if k not in used_ov:
             problems.append(("override", k, "override doesn't match any file or show folder (typo or moved?)"))
 
-    # ---- sort, letters, rows
-    movies.sort(key=lambda m: (m["sort"], m["year"]))
-    shows.sort(key=lambda s: (s["sort"], s["year"]))
-
-    def letters(items):
-        out = {}
-        for i, it in enumerate(items):
-            out.setdefault(letter_of(it["sort"]), i)
-        return out
-
-    genre_count: dict[str, int] = {}
-    for m in movies:
-        for g in m["genres"]:
-            genre_count[g] = genre_count.get(g, 0) + 1
-    def decades(items):
-        out = {}
-        for i, it in enumerate(items):
-            out.setdefault(f"{it['year'] // 10 * 10}" if it["year"] else "?", i)
-        return out
-
-    rows = []
-    recent = sorted(range(len(movies)), key=lambda i: -movies[i]["added"])[:28]
-    if recent:
-        rows.append({"title": "recently added", "type": "movie", "items": recent})
-    recent_tv = sorted(range(len(shows)), key=lambda i: -shows[i]["added"])[:28]
-    if recent_tv:
-        rows.append({"title": "tv shows", "type": "show", "items": recent_tv})
-    if home:
-        dated = [i for i, h in enumerate(home) if h["year"]]
-        step = max(1, len(dated) / 28)
-        pick = [dated[int(j * step)] for j in range(min(28, len(dated)))]
-        rows.append({"title": "family videos", "type": "home", "items": pick, "total": len(home)})
-        for col in sorted({h["collection"] for h in home if h["collection"]}):
-            rows.append({"title": col.lower(), "type": "home",
-                         "items": [i for i, h in enumerate(home) if h["collection"] == col]})
-    for g, _ in sorted(genre_count.items(), key=lambda kv: -kv[1])[:6]:
-        idx = [i for i, m in enumerate(movies) if g in m["genres"]]
-        idx.sort(key=lambda i: -movies[i]["score"])
-        rows.append({"title": g.lower(), "type": "movie", "items": idx[:28], "total": len(idx)})
-
-    lib = {
-        "schema": SCHEMA,
-        "built": time.strftime("%Y-%m-%d %H:%M"),
-        "counts": {"movies": len(movies), "shows": len(shows),
-                   "episodes": sum(s["count"] for s in shows), "home": len(home)},
-        "movies": movies,
-        "shows": shows,
-        "home": home,
-        "letters": {"movie": letters(movies), "show": letters(shows), "home": decades(home)},
-        "rows": rows,
-        "genres": sorted(genre_count),
-        "tagfam": {t: vocab[t] for t in sorted({t for it in movies + shows for t in it.get("tags", [])})},
-        "tagindex": tag_index(movies, shows),
-    }
+    lib = assemble(movies, shows, home, vocab)
     tmp = pkg / "library.json.tmp"
     tmp.write_text(json.dumps(lib, ensure_ascii=False, separators=(",", ":")))
     tmp.replace(pkg / "library.json")
@@ -1316,9 +1322,30 @@ def tmdb_key() -> str | None:
     return (tokens or vals or [None])[0]
 
 
+def find(query: str, tv: bool, key: str) -> int:
+    """Print TMDB candidates for a title, so an UNSURE or wrong match can be fixed with {"tmdb": ID} in
+    overrides.json. The key stays inside prep: never call the TMDB API by hand."""
+    m = re.match(r"^(.*?)\s+((?:19|20)\d{2})$", query.strip())
+    title, year = (m.group(1), int(m.group(2))) if m else (query.strip(), None)
+    t = Tmdb(key, Path.home() / ".cache" / "drivein" / "tmdb")
+    kind = "tv" if tv else "movie"
+    params = {"query": title, ("first_air_date_year" if tv else "year"): year}
+    res = (t.get(f"/search/{kind}", **params) or {}).get("results", [])[:10]
+    if not res:
+        print(f"no {kind} matches for {query!r}")
+        return 1
+    for r in res:
+        name = r.get("name" if tv else "title", "")
+        date = r.get("first_air_date" if tv else "release_date") or "????"
+        print(f'{{"tmdb": {r["id"]}}}   {name} ({date[:4]})  {(r.get("overview") or "")[:70]}')
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="Build the Drive-In package on a movie USB drive.")
-    ap.add_argument("drive", type=Path, help="mount point of the USB drive")
+    ap.add_argument("drive", type=Path, nargs="?", help="mount point of the USB drive")
+    ap.add_argument("--find", metavar="TITLE", help='look up TMDB ids: --find "The Tick 2001" (add --tv for shows)')
+    ap.add_argument("--tv", action="store_true", help="with --find: search TV shows")
     ap.add_argument("--offline", action="store_true", help="skip TMDB; names from files, no art")
     ap.add_argument("--report", action="store_true", help="print the last report and exit")
     ap.add_argument("--convert-home", action="store_true",
@@ -1327,6 +1354,13 @@ def main() -> int:
                     help="where --convert-home moves the originals (default ~/drivein-originals)")
     ap.add_argument("-v", "--verbose", action="store_true")
     a = ap.parse_args()
+    if a.find:
+        key = tmdb_key()
+        if not key:
+            sys.exit("No TMDB key in ~/.config/drivein/tmdb_key")
+        return find(a.find, a.tv, key)
+    if a.drive is None:
+        ap.error("give the drive's mount point")
     drive = a.drive.resolve()
     if not drive.is_dir():
         sys.exit(f"{drive} is not a directory")

@@ -1,6 +1,6 @@
 # Drive-In — status
 
-**Version 0.11.2** (2026-12-08). 0.11.1 is installed and tested on a Roku Ultra.
+**Version 0.12.0** (2026-12-08). 0.11.1 is installed and tested on a Roku Ultra.
 
 ## Done
 
@@ -40,6 +40,18 @@
   plus a 3 s re-check. If the drive is unplugged, the app saves playback, closes everything, shows the
   start screen, and reloads when a prepared drive comes back. An unreadable library is no longer final:
   it is picked up once fixed and replugged. Back on the start screen leaves the app.
+- **Store readiness** (0.11.3–0.12.0): `AppLaunchComplete`; deep links (`contentId` = item key);
+  `npm run package` (signed .pkg, key backup in ~/.config/columbiafoundry/roku); `npm run cert` (Roku's
+  static analysis, needs Java 25+). Checklist: [store-checklist.md](store-checklist.md),
+  [release.md](release.md).
+- **Demo library** (0.12.0): with no usable drive, the start screen offers "watch the demo films": five
+  public-domain films streamed from the Internet Archive (`tools/demo/films.json` →
+  `tools/demo/build.py` → `roku/demo/`). A prepared drive replaces it; a deep link with no drive uses it.
+  Tabs now follow the library (no tv tab without shows).
+- **Brief dry run** (2026-12-08): a fresh assistant prepared the "transfer" stick from the brief alone.
+  Fixes: `prep --find` for TMDB ids (it had called the API by hand and printed the key), override keys
+  copy the report's capitals, `ok: true` when renames are refused, episode order and tags in the
+  checklist.
 - **Simulator:** `tools/sim/slim.py` shrinks the art so a full drive fits the simulator's 32 MB.
 - **Prep overrides:**
   - Movies: `"tmdb": "none"` for films set up by hand.
@@ -51,16 +63,14 @@
 ## Next
 
 1. **Later tag ideas:** a mood for "feeling lucky", and pills on the show page (it shows a plain tag line).
-2. **The Roku Channel Store:** proposed plan (2026-12-08):
-   - Publish as a public channel; use beta channels (20 testers, 120 days) only for testing.
-   - A demo library (public-domain films, streamed) when no drive is plugged in, so the reviewer sees
-     a working app.
-   - Certification basics: the launch beacon, deep linking, Instant Resume, and `npm run cert` with
-     Roku's static and behaviour analysis tools.
-   - A signed-package script, with the signing key backed up.
-   - Store artwork from the simulator, a setup page on columbiafoundry.com, and review notes with a
+2. **The Roku Channel Store, what's left:**
+   - Greg: a Roku developer account (developer.roku.com), then `genkey` on the Roku (Docs/release.md).
+   - Test on the TV: demo playback over the internet, deep links, the debug log showing
+     `AppLaunchComplete`, and `npm run cert` once Java 25 is installed.
+   - Store listing: artwork, a setup page on columbiafoundry.com, a privacy policy, review notes and a
      screen recording.
-3. The brief hasn't yet been tried end to end with a fresh assistant and a new user.
+3. **Check on the TV:** My Man Godfrey on the transfer stick has Opus audio in an MP4. Prep counts
+   Opus as playable; confirm that it plays.
 
 ## Working files
 

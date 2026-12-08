@@ -124,7 +124,8 @@ answer "don't know"; you'll find out what you can yourself.
 **The TV**
 
 8. Which **Roku model** is it, and where does it live? Is it at home, or somewhere offline like a cabin?
-   Some older boxes can't play HEVC/H.265, which decides whether we convert those files.
+   Some older boxes can't play HEVC/H.265, which decides whether we convert those files. (The model is
+   in Settings → System → About on the TV.)
 9. Is **developer mode** on? If you don't know, it's probably off; I'll walk you through it.
    Do you know the Roku's **IP address**? It's in Settings → Network → About.
 
@@ -169,8 +170,11 @@ English model (`ggml-base.en.bin`, about 140 MB). Ask before downloading it.
 Before changing anything, find out what's there, then **summarise it for the owner in a few lines**:
 counts, total size, whether it fits on the drive, and the problems you can already see.
 
+Set these to the owner's folders first (leave out any they don't have):
+`DRIVE=/run/media/$USER/STICK MOVIES="$DRIVE/Movies" TV="$DRIVE/TV Shows" HOME_VIDEOS="$DRIVE/Home Videos"`.
+
 ```sh
-du -sh "$MOVIES" "$TV" "$HOME_VIDEOS"; df -h "$DRIVE"
+du -sh "$MOVIES" "$TV" ${HOME_VIDEOS:+"$HOME_VIDEOS"}; df -h "$DRIVE"
 find "$MOVIES" -type f \( -iname '*.mkv' -o -iname '*.mp4' -o -iname '*.m4v' -o -iname '*.avi' -o -iname '*.mov' \) | wc -l
 find "$TV" -mindepth 1 -maxdepth 2 -type d | sort | head -100
 ```
@@ -222,6 +226,10 @@ python3 prep/drivein_prep.py "$DRIVE" --report
 The first run on a big library takes a while: TMDB lookups, art, and ffprobe on every file. Later runs
 use the cache and take seconds. Use `--offline` for a quick look without TMDB.
 
+Prep writes the report to `"$DRIVE/.drivein/report.txt"` (`--report` prints it). On the first run it also
+writes a starter `"$DRIVE/.drivein/overrides.json"` with one example entry marked "delete me": replace it
+with real entries.
+
 Walk the owner through the report in plain words. Report sections:
 
 | Section | Meaning | Usual fix |
@@ -253,7 +261,14 @@ pace.
    - **Renames** when the file name is the problem, such as a missing year or a misspelling. Check
      exFAT collisions first. Log each rename in `renames-applied.csv`.
    - **Overrides** in `"$DRIVE/.drivein/overrides.json"` when the name is fine but the match isn't, such
-     as a TMDB id, a fan edit or a custom poster. They're keyed by the path relative to the drive.
+     as a TMDB id, a fan edit or a custom poster. They're keyed by the path relative to the drive,
+     **copied exactly from the report** (same capitals: `movies/…` if the folder is `movies`).
+   - **If the owner doesn't want files renamed,** overrides do the same job: `{"ok": true}` accepts an
+     unsure match, `{"tmdb": ID}` picks a different one, and `title`/`year` fix what's shown.
+   - **Finding a TMDB id:** `python3 prep/drivein_prep.py --find "The Tick 2001" --tv` (leave out `--tv`
+     for movies) prints candidates as ready-to-paste `{"tmdb": ID}` lines. Never call the TMDB API
+     yourself and never read the key file: prep keeps the key out of sight. If the candidates don't
+     settle it, look at the video (a contact sheet of frames) or ask the owner.
    - Anything you're unsure how to read: ask, don't guess.
 4. Rerun prep and show what's still left. Repeat until the report is clear, or the owner accepts what's
    left.
@@ -286,8 +301,9 @@ reading the report. Don't rely on what you remember fixing.
 |---|---|
 | **Every video file** | plays on the owner's Roku: not in WON'T PLAY; HEVC only if their box handles it; no AVI/WMV/MPG |
 | **Movie** | title and year right (checked by the owner when there's doubt); matched to the right TMDB entry, or set up by hand with `"tmdb": "none"`; poster, backdrop and overview present; not a duplicate |
-| **TV show** | the right show and version (the year in the folder name); every episode has a season and episode number in the right order; episode titles and stills present; specials and extras filed correctly |
+| **TV show** | the right show and version (the year in the folder name); every episode has a season and episode number in the right order (prep can't check order: spot-check a few episodes' frames or opening against the TMDB title, see section 7); episode titles and stills present; specials and extras filed correctly |
 | **Family video** | has a date (from the name or a `year` override); a readable title; a poster that shows something meaningful; plays |
+| **Tags** | every movie and show has 2–6 tags in `tags.json` (section 9b); no TAGS section in the report |
 | **The drive** | the report says All clear; enough free space; the app installed and tested on the TV |
 
 When the owner can't answer something right now (a family video's year, which cut of a film), mark it
@@ -390,8 +406,9 @@ Prep reads a date and a title from each name and never renames anything. The rul
 Tags let people browse by "spaghetti western" or "cozy" instead of only by title. You choose them; prep
 only checks them.
 
-- **The list is fixed:** `prep/tag-vocab.json`, 140 tags in 15 families. Use the exact strings. Never
-  invent a tag: if something is missing, note it for the owner.
+- **The list is fixed:** `prep/tag-vocab.json`, 140 tags in 15 families. Use the exact strings, copied
+  from the file (`1920s–1940s` has an en dash, not a hyphen). Never invent a tag: if something is
+  missing, note it for the owner.
 - **Per title, 2–6 tags**, in this order: 1–3 genre tags (the families western through music & musicals),
   then up to 2 moods, up to 2 settings, then source, format or audience tags only when they're clearly
   true ("black & white" only if it really is; "christmas" only if it's set at or about Christmas).
@@ -453,7 +470,9 @@ Only after the owner says the TV test is good:
 
 ## 13. Done when
 
-- `prep --report` says **All clear**, or the owner has accepted every remaining item.
+- `prep --report` says **All clear**, or the owner has accepted every remaining item. All clear covers
+  names, matches, art and playability. It doesn't cover episode order or tags, so check those against
+  the section 6b checklist too.
 - The app is installed, and the owner has played a movie, an episode and (if they have them) a family
   video on their TV.
 - The master library matches the drive, if there is one.

@@ -130,6 +130,13 @@ end function
 
 ' (uses m.root, set in LibraryTask and MainScene)
 ' A poster card. Extra fields: kind, idx, k, playable, progress.
+' A video's address: the drive root + its path, or the path itself when it's already a URL (the demo
+' library streams from the Internet Archive).
+function mediaUrl(root as string, path as string) as string
+    if Left(path, 8) = "https://" or Left(path, 7) = "http://" then return path
+    return root + path
+end function
+
 function card(it as object, kind as string, i as integer) as object
     c = CreateObject("roSGNode", "ContentNode")
     c.addFields({ kind: kind, idx: i, k: it.k, playable: true, progress: 0.0, line2: "" })

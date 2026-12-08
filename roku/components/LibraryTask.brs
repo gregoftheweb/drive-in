@@ -8,8 +8,10 @@ sub loadLibrary()
     fs = CreateObject("roFileSystem")
     port = CreateObject("roMessagePort")
     fs.setMessagePort(port)             ' USB add/remove events wake the waits below early
+    m.top.observeField("demo", port)    ' and so does the scene asking for the demo
     while true
         root = waitForDrive(fs, port)
+        m.top.demo = false
         m.top.status = "loading"
         lib = ParseJson(ReadAsciiFile(root + ".drivein/library.json"))
         if lib = invalid or lib.schema = invalid
@@ -23,20 +25,29 @@ sub loadLibrary()
     end while
 end sub
 
-' the first USB volume with a Drive-In package, e.g. "ext1:/"
+' the first USB volume with a Drive-In package, e.g. "ext1:/". Meanwhile, the demo if asked for.
 function waitForDrive(fs as object, port as object) as string
     announced = ""
     while true
         for each v in fs.getVolumeList()
             if Left(v, 3) = "ext" and fs.exists(v + "/.drivein/library.json") then return v + "/"
         end for
-        status = "nodrive"
-        for each v in fs.getVolumeList()
-            if Left(v, 3) = "ext" then status = "nopackage"
-        end for
-        if status <> announced
-            m.top.status = status
-            announced = status
+        if m.top.demo
+            if announced <> "demo"
+                lib = ParseJson(ReadAsciiFile("pkg:/demo/library.json"))
+                publish(lib, "pkg:/demo/")
+                m.top.status = "ready"
+                announced = "demo"
+            end if
+        else                                ' (an unprepared drive doesn't interrupt the demo)
+            status = "nodrive"
+            for each v in fs.getVolumeList()
+                if Left(v, 3) = "ext" then status = "nopackage"
+            end for
+            if status <> announced
+                m.top.status = status
+                announced = status
+            end if
         end if
         wait(2000, port)
     end while

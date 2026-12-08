@@ -25,6 +25,7 @@ tools/package.mjs        npm run package -- ROKU_IP  signed store package (Docs/
 tools/cert.sh            npm run cert                Roku's static analysis on the built app
 tools/sim.sh             browser simulator against a prepared drive → http://127.0.0.1:8099
                          (tools/sim/slim.py shrinks the art: the simulator takes 32 MB of drive at most)
+tools/demo/              the built-in demo library: films.json (public-domain films) → build.py → roku/demo/
 tools/reencode.sh        re-encode movies/TV the Roku can't play (originals moved, not deleted)
 Docs/01-design.md        design + package format (library.json schema)
 Docs/release.md          signing key, packaging, store upload
