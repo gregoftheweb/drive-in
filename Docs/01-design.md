@@ -41,7 +41,7 @@ Folder names `Movies` / `TV Shows` (also `TV`, `Shows`, `Series`) are found case
   art/e/<key>.jpg     episode still 400×225
 ```
 
-`library.json` (v1): `movies[]`, `shows[]` (with `seasons[].episodes[]`), `letters`
+`library.json` (v2; v1 had no `home`): `movies[]`, `shows[]`, `home[]` (family videos, oldest first) (with `seasons[].episodes[]`), `letters`
 (first index of each letter in the A–Z sorted lists), `rows` (home rows, precomputed),
 `genres`. Each item carries `sort` (title without leading The/A/An), `search` (normalized
 tokens: title words, year, cast, director, genres — lowercase, accents and punctuation
@@ -50,7 +50,8 @@ removed) and `playable` / `why`.
 ## App screens
 
 1. **Home** — rows: continue watching, recently added, a few genre rows; top nav
-   `home · movies · tv · search · settings`.
+   `home · movies · tv · family videos · search · settings` (family videos only when the drive has a
+   `Home Videos` folder; see README, "Family Videos").
 2. **Movies / TV** — A–Z poster grid (7 across, whole rows only) with a `# A … Z` rail on the
    right; letters without titles dimmed and skipped.
 3. **Search** — on-screen keyboard left, live results grid right. Ranking: title prefix >

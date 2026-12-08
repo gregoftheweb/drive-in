@@ -3,18 +3,35 @@ sub init()
     m.step = 28
     m.pill = m.top.findNode("pill")
     m.labels = []
+    m.pos = 0
+    build()
+    m.top.observeField("focusedChild", "draw")
+    m.global.observeField("palette", "draw")
+end sub
+
+sub build()
+    if m.top.chars <> invalid and m.top.chars.count() > 0 then m.chars = m.top.chars
+    names = m.chars
+    if m.top.labels <> invalid and m.top.labels.count() = m.chars.count() then names = m.top.labels
+    for each l in m.labels
+        m.top.removeChild(l)
+    end for
+    m.labels = []
+    w = 40
+    for each n in names
+        if Len(n) * 13 + 14 > w then w = Len(n) * 13 + 14
+    end for
+    m.pill.width = w
     for i = 0 to m.chars.count() - 1
-        l = mkLabel(m.top, m.chars[i], 20, theme().dim, true)
+        l = mkLabel(m.top, names[i], 20, theme().dim, true)
         l.translation = [0, i * m.step]
-        l.width = 40
+        l.width = w
         l.height = m.step
         l.horizAlign = "center"
         l.vertAlign = "center"
         m.labels.push(l)
     end for
-    m.pos = 0
-    m.top.observeField("focusedChild", "draw")
-    m.global.observeField("palette", "draw")
+    draw()
 end sub
 
 function has(c as string) as boolean

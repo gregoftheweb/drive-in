@@ -81,7 +81,11 @@ end function
 ' "1998 · 1h 57m · R · HD"
 function metaLine(item as object) as string
     parts = []
-    if item.year <> invalid and item.year > 0 then parts.push(item.year.toStr())
+    if item.date <> invalid and item.date <> ""
+        parts.push(item.date)
+    else if item.year <> invalid and item.year > 0
+        parts.push(item.year.toStr())
+    end if
     if item.runtime <> invalid and fmtDuration(item.runtime) <> "" then parts.push(fmtDuration(item.runtime))
     if item.count <> invalid then
         n = item.seasons.count()

@@ -65,6 +65,7 @@ sub onText()
         yr = ""
         if it.year > 0 then yr = it.year.toStr()
         if it.kind = "show" then yr = yr + "  ·  tv"
+        if it.kind = "home" then yr = yr + "  ·  family"
         c.line2 = yr
         if it.thumb <> "" then c.HDPosterUrl = m.top.root + it.thumb
     end for

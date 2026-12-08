@@ -35,6 +35,8 @@ sub loadLibrary()
 
     m.top.movieContent = gridContent(lib.movies, "movie")
     m.top.showContent = gridContent(lib.shows, "show")
+    if lib.home = invalid then lib.home = []          ' schema 1 drives have no family videos
+    m.top.homeContent = gridContent(lib.home, "home")
 
     rows = []
     for each r in lib.rows
@@ -42,6 +44,7 @@ sub loadLibrary()
         row.title = r.title
         src = lib.movies
         if r.type = "show" then src = lib.shows
+        if r.type = "home" then src = lib.home
         for each i in r.items
             row.appendChild(card(src[i], r.type, i))
         end for
@@ -67,12 +70,14 @@ function card(it as object, kind as string, i as integer) as object
     c.addFields({ kind: kind, idx: i, k: it.k, playable: true, progress: 0.0, line2: "" })
     c.title = it.title
     if it.year <> invalid and it.year > 0 then c.line2 = it.year.toStr()
+    if kind = "home" and it.date <> invalid then c.line2 = it.date
+    if kind = "home" and it.date = "" then c.line2 = "undated"
     if kind = "show" then c.line2 = c.line2 + "  ·  " + it.count.toStr() + " ep"
     if it.thumb <> "" then c.HDPosterUrl = m.root + it.thumb
     if it.backdrop <> "" then c.HDBackgroundImageUrl = m.root + it.backdrop
     c.description = it.overview
     c.shortDescriptionLine1 = metaLine(it)
     if it.playable <> invalid then c.playable = it.playable
-    if kind = "movie" then c.progress = progressFrac(it.k)
+    if kind <> "show" then c.progress = progressFrac(it.k)
     return c
 end function

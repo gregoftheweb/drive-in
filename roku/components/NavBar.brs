@@ -2,7 +2,19 @@ sub init()
     m.names = ["home", "movies", "tv", "search", "settings"]
     m.mark = m.top.findNode("mark")
     m.mark.font = font(34, true)
+    m.focusIndex = 0
+    build()
+    m.top.observeField("focusedChild", "draw")
+    m.global.observeField("palette", "draw")
+end sub
+
+' (re)draw the tab pills; the scene sets names when the drive has family videos
+sub build()
+    if m.top.names <> invalid and m.top.names.count() > 0 then m.names = m.top.names
     tabs = m.top.findNode("tabs")
+    while tabs.getChildCount() > 0
+        tabs.removeChildIndex(0)
+    end while
     m.pills = []
     m.labels = []
     m.unders = []
@@ -30,9 +42,6 @@ sub init()
         m.unders.push(u)
         x = x + w + 12
     end for
-    m.focusIndex = 0
-    m.top.observeField("focusedChild", "draw")
-    m.global.observeField("palette", "draw")
     draw()
 end sub
 

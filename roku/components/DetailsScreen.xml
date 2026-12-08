@@ -3,6 +3,7 @@
   <interface>
     <field id="root" type="string"/>
     <field id="idx" type="integer"/>
+    <field id="kind" type="string" value="movie"/>
     <field id="item" type="assocarray" onChange="draw"/>
     <field id="action" type="assocarray" alwaysNotify="true"/>
     <function name="takeFocus"/>

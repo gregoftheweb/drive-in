@@ -16,16 +16,23 @@ end sub
 
 sub onContent()
     m.grid.content = m.top.content
+    chars = ["#", "A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z"]
+    if m.top.railChars <> invalid and m.top.railChars.count() > 0
+        chars = m.top.railChars
+        m.rail.labels = m.top.railLabels
+        m.rail.chars = chars
+    end if
     m.rail.letters = m.top.letters
     m.headingL.text = m.top.heading
     n = m.top.content.getChildCount()
     unit = " titles"
     if m.top.kind = "show" then unit = " shows"
+    if m.top.kind = "home" then unit = " videos"
     m.countL.text = n.toStr() + unit
     m.countL.translation = [96 + Len(m.top.heading) * 27 + 28, 166]
     ' ordered letter list for rewind / fast-forward jumps
     m.order = []
-    for each c in ["#", "A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z"]
+    for each c in chars
         if m.top.letters.doesExist(c) then m.order.push(c)
     end for
     onItemFocused()
@@ -72,7 +79,7 @@ end function
 
 ' progress bars may have changed after playback
 function refresh(params = invalid as dynamic) as boolean
-    if m.top.kind <> "movie" or m.top.content = invalid then return true
+    if m.top.kind = "show" or m.top.content = invalid then return true
     for i = 0 to m.top.content.getChildCount() - 1
         c = m.top.content.getChild(i)
         c.progress = progressFrac(c.k)

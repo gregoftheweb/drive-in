@@ -71,3 +71,55 @@ class Playable(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class HomeNames(unittest.TestCase):
+    """One case per naming pattern found on a real drive."""
+    CASES = [
+        # name                                                   title                                   start           end
+        ("1947 - 1965 Grandpa Joe - 8mm Family Movies", "Grandpa Joe - 8mm Family Movies", (1947, 0, 0), (1965, 0, 0)),
+        ("1970 - Lake House Movies from the 1970s",             "Lake House Movies from the 1970s",        (1970, 0, 0), None),
+        ("1992 Uncle Pete - 50th Birthday at the cabin",        "Uncle Pete - 50th Birthday at the cabin", (1992, 0, 0), None),
+        ("1994 - New House Tour - Converted",                    "New House Tour",                           (1994, 0, 0), None),
+        ("1996 .07.16 - Camp - Ropes Course",            "Camp - Ropes Course",              (1996, 7, 16), None),
+        ("1998-March-First Ultrasound",                         "First Ultrasound",                        (1998, 3, 0), None),
+        ("1999 - 2001 - Sam's First Years",                    "Sam's First Years",                      (1999, 0, 0), (2001, 0, 0)),
+        ("1999.02.26 - Sam and the Dog",                        "Sam and the Dog",                         (1999, 2, 26), None),
+        ("2001.06-2001.07  Family Summer",               "Family Summer",                    (2001, 6, 0), (2001, 7, 0)),
+        ("2002.4-2002.6  Family",                        "Family",                           (2002, 4, 0), (2002, 6, 0)),
+        ("2004.01  Cabin  Sliding  Skiing-26",                   "Cabin Sliding Skiing",                     (2004, 1, 0), None),
+        ("2004.7.11 - Grandma Stories",                     "Grandma Stories",                     (2004, 7, 11), None),
+        ("2009.02.17-Horse Riding",                        "Horse Riding",                       (2009, 2, 17), None),
+        ("2016.04.28 - Scout  Awards Dinner-pt.1",        "Scout Awards Dinner-pt.1",          (2016, 4, 28), None),
+        ("Birthday At The New House-3",                   "Birthday At The New House",         (2003, 0, 0), None),
+        ("Cousin's Wedding Dancing-15",                       "Cousin's Wedding Dancing",              (2015, 0, 0), None),
+        ("Science Fair Interview  2017-17",                  "Science Fair Interview",               (2017, 0, 0), None),
+        ("Grandma Merry Christmas (1)",                     "Grandma Merry Christmas",             None,         None),
+        ("99 and a half birthday",                               "99 and a half birthday",                   None,         None),
+    ]
+
+    def test_names(self):
+        for name, title, start, end in self.CASES:
+            with self.subTest(name=name):
+                r = mp.parse_home_name(name)
+                self.assertEqual((r["title"], r["start"], r["end"]), (title, start, end))
+
+    def test_fmt_date(self):
+        self.assertEqual(mp.fmt_date((2001, 6, 0)), "2001.06")
+        self.assertEqual(mp.fmt_date((1999, 2, 26)), "1999.02.26")
+        self.assertEqual(mp.fmt_date((1994, 0, 0)), "1994")
+
+    def test_short_range(self):
+        self.assertEqual(mp.short_range((2001, 8, 0), (2001, 11, 0)), "2001.08–11")
+        self.assertEqual(mp.short_range((2003, 12, 0), (2004, 1, 0)), "2003.12–2004.01")
+        self.assertEqual(mp.short_range((1947, 0, 0), (1965, 0, 0)), "1947–1965")
+        self.assertEqual(mp.short_range((1999, 2, 26), None), "1999.02.26")
+
+    def test_container_not_extension(self):
+        # an .mp4 that is really AVI with MP2 audio must be converted
+        avi_in_mp4 = {"container": "avi", "video": "mpeg4", "audio": ["mp2"], "subs": [], "height": 480, "duration": 60}
+        self.assertTrue(mp.needs_convert(avi_in_mp4, ".mp4"))
+        hevc = {"container": "mov,mp4,m4a,3gp,3g2,mj2", "video": "hevc", "audio": ["aac"], "subs": [], "height": 1080, "duration": 60}
+        self.assertTrue(mp.needs_convert(hevc, ".mov"))
+        good = {"container": "mov,mp4,m4a,3gp,3g2,mj2", "video": "h264", "audio": ["aac"], "subs": [], "height": 720, "duration": 60}
+        self.assertFalse(mp.needs_convert(good, ".mp4"))

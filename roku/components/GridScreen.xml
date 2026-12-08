@@ -6,6 +6,8 @@
     <field id="kind" type="string"/>
     <field id="content" type="node" onChange="onContent"/>
     <field id="letters" type="assocarray"/>
+    <field id="railChars" type="array"/>
+    <field id="railLabels" type="array"/>
     <field id="action" type="assocarray" alwaysNotify="true"/>
     <function name="takeFocus"/>
     <function name="refresh"/>

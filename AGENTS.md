@@ -1,0 +1,64 @@
+# Drive-In — notes for AI assistants
+
+Drive-In is a Roku app for browsing movies, TV and family videos on a USB drive plugged into the box.
+There's no server and no internet at the TV. All the heavy work happens at home in a Python prep script
+that writes a complete package to `DRIVE/.drivein/`. The Roku app only reads that package.
+
+## Two kinds of task
+
+1. **Someone wants to prepare a drive** (load it, fix names, get it working on their TV).
+   Follow **[AI-PREP-BRIEF.md](AI-PREP-BRIEF.md)**. It starts with the questions to ask them.
+2. **Someone wants to change Drive-In itself** (the app or prep). Read on.
+
+## Layout
+
+```
+AI-PREP-BRIEF.md         the playbook for preparing a drive with its owner (the main user doc)
+prep/drivein_prep.py     the engine: scan → TMDB match → art → playability → library.json + report (one file)
+roku/                    SceneGraph app (BrightScript): MainScene, NavBar, GridScreen, DetailsScreen,
+                         ShowScreen, HomeScreen, SearchScreen, SettingsScreen, PlayerScreen, LibraryTask
+roku/manifest            app version (major/minor/build) — keep in step with package.json
+tests/test_prep.py       unittest: name parsing, matching, family-video dates, playability
+tools/deploy.mjs         npm run deploy -- ROKU_IP   (prompts for the dev password; never store it)
+tools/sim.sh             browser simulator against a prepared drive → http://127.0.0.1:8099
+tools/reencode.sh        re-encode movies/TV the Roku can't play (originals moved, not deleted)
+Docs/01-design.md        design + package format (library.json schema)
+Docs/local/              the maintainer's personal working files — gitignored, never commit
+```
+
+## Commands
+
+```sh
+npm install
+npm test                                   # python3 -m unittest discover -s tests
+npx bsc                                    # compile/validate the Roku app (BrighterScript)
+tools/sim.sh /run/media/$USER/DRIVE        # simulator
+npm run deploy -- 192.168.x.y              # sideload to a Roku in developer mode
+python3 prep/drivein_prep.py DRIVE [--offline] [--report] [--convert-home --originals DIR]
+```
+
+Run `npm test` and `npx bsc` before you call a change done. For screens, check the simulator or ask the
+owner to look on the TV.
+
+## Rules
+
+- **Prep does the work, the app only draws.** The app never fetches, guesses or computes metadata.
+  New data goes in prep → `library.json`, with a schema bump, and the app must still read older schemas.
+- **Prep never changes videos silently.** It reports problems. The only time it writes to a video is
+  `--convert-home`, which the owner opts into, moves the originals aside and never deletes.
+- **Look (kOMA):**
+  - Midnight background, Blue Graphite panels, and four accent palettes (tron, mclaren, ferrari, lambo).
+  - JetBrains Mono, lowercase labels, a 2 px accent border on the focused item.
+  - Whole posters only: never show half an item.
+  - Everything is sized for the 1920×1080 safe area.
+- **The first screen is the movies grid**, which is where people go most of the time.
+  Nav: `home · movies · tv · [family videos] · search · settings`. Family videos only appear when the
+  drive has a `Home Videos` folder.
+- **Python:** keep prep as one file. Use the stdlib plus Pillow and numpy, plus ffmpeg/ffprobe on PATH.
+  Add a test for every new naming rule.
+- **Privacy:** the repo is public. Never commit real family names, a library listing or an
+  `overrides.json`. Tests and docs use made-up names.
+- **Secrets:** the TMDB key is read from `~/.config/drivein/tmdb_key` (never print it). The Roku dev
+  password is only ever typed by the owner.
+- **Versions:** bump `roku/manifest` and `package.json` together for any user-visible change.
+- **Git:** work on a branch and open a PR. The maintainer merges.

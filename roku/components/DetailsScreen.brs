@@ -95,7 +95,7 @@ end function
 sub onButton()
     from = 0
     if m.buttons.selected = "resume" then from = m.resumeAt
-    m.top.action = { do: "play", kind: "movie", i: m.top.idx, from: from }
+    m.top.action = { do: "play", kind: m.top.kind, i: m.top.idx, from: from }
 end sub
 
 function takeFocus(params = invalid as dynamic) as boolean
