@@ -3,6 +3,8 @@
   <interface>
     <!-- {contentId: item key, mediaType: movie | episode | series | shortFormVideo}, from main.brs -->
     <field id="deepLink" type="assocarray" onChange="onDeepLink" alwaysNotify="true"/>
+    <!-- set by main.brs when the OS warns that memory is short -->
+    <field id="lowMemory" type="boolean" onChange="onLowMemory" alwaysNotify="true"/>
   </interface>
   <script type="text/brightscript" uri="pkg:/components/common.brs"/>
   <script type="text/brightscript" uri="pkg:/components/MainScene.brs"/>

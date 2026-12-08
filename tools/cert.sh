@@ -11,10 +11,14 @@ if [ ! -x "$sca" ]; then
   echo "Download it from https://developer.roku.com/dev/docs/command-line-utility and unzip it into ~/.local/share/roku-sca" >&2
   exit 2
 fi
-# use a Java new enough for the tool (25+) without changing the system default
-if [ -z "${JAVA_HOME:-}" ]; then
-  for j in /usr/lib/jvm/java-2[5-9]-openjdk /usr/lib/jvm/java-[3-9][0-9]-openjdk; do
-    [ -x "$j/bin/java" ] && { export JAVA_HOME=$j; break; }
+# The tool needs Java 25+. JAVA_HOME often points at an older one (Android builds use 17), so use the
+# newest installed JDK for this run only; SCA_JAVA_HOME overrides. The system default stays as it is.
+if [ -n "${SCA_JAVA_HOME:-}" ]; then
+  export JAVA_HOME=$SCA_JAVA_HOME
+else
+  for j in $(ls -d /usr/lib/jvm/java-[0-9]*-openjdk 2>/dev/null | sort -t- -k2 -n -r); do
+    v=${j#/usr/lib/jvm/java-}; v=${v%%-*}
+    [ "$v" -ge 25 ] && [ -x "$j/bin/java" ] && { export JAVA_HOME=$j; break; }
   done
 fi
 npx bsc >/dev/null

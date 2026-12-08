@@ -1,6 +1,6 @@
 {
   "name": "drivein",
-  "version": "0.12.0",
+  "version": "0.12.1",
   "description": "Roku movie + TV browser for a USB drive",
   "scripts": {
     "build": "bsc",

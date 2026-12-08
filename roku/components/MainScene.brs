@@ -157,6 +157,15 @@ sub teardown()
     m.top.setFocus(true)
 end sub
 
+' Memory is short: forget the cached tab screens that aren't showing; tabScreen() rebuilds them on demand.
+sub onLowMemory()
+    keep = {}
+    for each name in m.tabs
+        if m.stack.count() > 0 and m.tabs[name].isSameNode(m.stack[0]) then keep[name] = m.tabs[name]
+    end for
+    m.tabs = keep
+end sub
+
 sub syncDemoNote()
     m.demoNote.visible = m.nav.visible and m.lib <> invalid and m.lib.demo = true
 end sub
