@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Re-encode videos the Roku can't play (MPEG-4 Part 2, HEVC, VP9) to H.264, in place.
+# Re-encode videos the Roku can't play (MPEG-4 Part 2, HEVC, VP9 video; Opus/Vorbis/DTS audio) to
+# H.264 + AAC MP4, in place. H.264 video is copied untouched, so an audio-only fix loses no picture quality.
 # Usage: tools/reencode.sh LIBRARY_ROOT FILE [FILE ...]   (FILE paths relative to LIBRARY_ROOT)
 #
 # Each file: encode to a hidden temp copy beside it, check it is H.264 and the same length,
@@ -16,9 +17,15 @@ for rel in "$@"; do
   echo "== $(date +%H:%M) $rel"
   [ -f "$src" ] || { echo "   missing, skipped"; fail=$((fail+1)); continue; }
   acodec=$(ffprobe -v error -select_streams a:0 -show_entries stream=codec_name -of csv=p=0 "$src")
+  vcodec=$(ffprobe -v error -select_streams v:0 -show_entries stream=codec_name -of csv=p=0 "$src")
+  if [ "$vcodec" = h264 ]; then
+    vopt=(-c:v copy)
+  else
+    vopt=(-c:v libx264 -preset fast -crf 20 -pix_fmt yuv420p -profile:v high)
+  fi
   case "$acodec" in aac|ac3|eac3|mp3) aopt=(-c:a copy) ;; *) aopt=(-c:a aac -b:a 192k) ;; esac
   if ! nice -n 10 ffmpeg -nostdin -loglevel error -stats -y -i "$src" -map 0:v:0 -map 0:a? \
-        -c:v libx264 -preset fast -crf 20 -pix_fmt yuv420p -profile:v high "${aopt[@]}" \
+        "${vopt[@]}" "${aopt[@]}" \
         -movflags +faststart "$tmp"; then
     echo "   encode FAILED; original untouched"; rm -f "$tmp"; fail=$((fail+1)); continue
   fi

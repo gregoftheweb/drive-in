@@ -431,6 +431,8 @@ tools/reencode.sh "$LIBRARY_ROOT" "Movies/Some Film (1999).avi"   # → .mp4 H.2
 
 Run this on the master library, then copy the result to the drive, or the other way round; agree which
 with the owner. HEVC only needs converting if their Roku can't play it (question 8).
+When only the audio is the problem (Opus or Vorbis in an MP4, DTS with no other track), the H.264
+video is copied as it is and only the audio becomes AAC, so it's quick and loses no picture quality.
 
 ---
 

@@ -58,6 +58,9 @@ OK_CONTAINERS = {"mov,mp4,m4a,3gp,3g2,mj2", "matroska,webm"}
 OK_VIDEO = {"h264", "hevc", "vp9", "av1"}
 NEWER_VIDEO = {"hevc": "HEVC needs a 4K-capable Roku", "av1": "AV1 needs a recent Roku", "vp9": "VP9 needs a 4K-capable Roku"}
 OK_AUDIO = {"aac", "ac3", "eac3", "mp3", "flac", "alac", "opus", "vorbis", "pcm_s16le", "mp2"}
+MP4 = "mov,mp4,m4a,3gp,3g2,mj2"
+# Seen on a Roku Ultra (2026-12): Opus audio in an MP4 is silent/doesn't play. Vorbis in MP4 is non-standard too.
+NOT_IN_MP4_AUDIO = {"opus", "vorbis"}
 PASSTHRU_AUDIO = {"dts": "DTS audio only plays through a receiver", "truehd": "TrueHD audio only plays through a receiver"}
 
 YEAR_PAREN = re.compile(r"^(?P<title>.*?)\s*\((?P<year>(?:19|20)\d{2})\)")
@@ -589,6 +592,8 @@ def playability(info: dict, ext: str) -> tuple[bool, str]:
     if vc in NEWER_VIDEO:
         notes.append(NEWER_VIDEO[vc])
     auds = info["audio"]
+    if info["container"] == MP4 and auds and all(a in NOT_IN_MP4_AUDIO for a in auds):
+        return False, f"{auds[0].capitalize()} audio in an MP4 doesn't play on Roku (fix the audio: tools/reencode.sh)"
     if auds and not any(a in OK_AUDIO for a in auds):
         a = auds[0]
         return False, PASSTHRU_AUDIO.get(a, f"{a} audio doesn't play on Roku") + " (add an AAC/AC3 track)"

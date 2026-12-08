@@ -67,6 +67,11 @@ class Playable(unittest.TestCase):
         self.assertTrue(ok)
         self.assertIn("4K", why)
         self.assertFalse(mp.playability({**base, "container": "avi"}, ".avi")[0])
+        mp4 = {**base, "container": mp.MP4}
+        ok, why = mp.playability({**mp4, "audio": ["opus"]}, ".mp4")      # silent on a Roku Ultra
+        self.assertFalse(ok)
+        self.assertIn("reencode", why)
+        self.assertTrue(mp.playability({**mp4, "audio": ["opus", "aac"]}, ".mp4")[0])
 
 
 class Tags(unittest.TestCase):
