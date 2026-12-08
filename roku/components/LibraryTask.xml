@@ -1,9 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Finds a USB volume with .drivein/library.json, parses it and builds the content trees, then watches
-     for the drive being unplugged and starts over (status "removed", then "nodrive"/"loading"/...). -->
+     for the drive being unplugged and starts over (status "removed", then "nodrive"/"loading"/...). With no drive it can show the demo
+     library instead; a prepared drive replaces it. -->
 <component name="LibraryTask" extends="Task">
   <interface>
     <field id="status" type="string"/>
+    <!-- set by the scene: show the built-in demo library (pkg:/demo/) until a prepared drive appears -->
+    <field id="demo" type="boolean"/>
     <field id="root" type="string"/>
     <field id="movieContent" type="node"/>
     <field id="homeContent" type="node"/>

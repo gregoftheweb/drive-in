@@ -37,6 +37,13 @@ sub init()
     m.setupUrl = m.top.findNode("setupUrl")
     m.setupUrl.font = font(22, true)
     m.setupUrl.color = accent()
+    m.demoBtn = m.top.findNode("demoBtn")
+    m.demoBtn.buttons = [{ id: "demo", label: "watch the demo films" }]
+    m.demoBtn.observeField("selected", "onDemo")
+    m.demoNote = m.top.findNode("demoNote")
+    m.demoNote.font = font(20)
+    m.demoNote.color = t.muted
+    m.nav.observeField("visible", "syncDemoNote")     ' the note sits beside the nav bar, so it goes with it
 
     m.stack = []
     m.tabs = {}
@@ -57,8 +64,14 @@ end sub
 sub onStatus()
     s = m.task.status
     if s <> "ready" and m.lib <> invalid then teardown()
-    if s = "nodrive" or s = "nopackage" or s = "badpackage" then launched()
-    m.setup.visible = (s = "nodrive" or s = "nopackage" or s = "badpackage")
+    waiting = (s = "nodrive" or s = "nopackage" or s = "badpackage")
+    m.setup.visible = waiting
+    m.demoBtn.visible = waiting
+    if waiting
+        m.demoBtn.setFocus(true)
+        if m.pendingLink <> invalid then m.task.demo = true     ' a deep link with no drive: use the demo
+        launched()
+    end if
     if s = "nodrive"
         m.msgBody.text = "plug in the movie drive."
     else if s = "nopackage"
@@ -89,6 +102,7 @@ sub onDeepLink()
     if link = invalid or link.contentId = invalid then return
     if m.lib = invalid
         m.pendingLink = link                        ' no library yet: act when it's ready
+        if m.setup.visible then m.task.demo = true  ' and with no usable drive, that's the demo
     else
         followLink(link)
     end if
@@ -143,19 +157,31 @@ sub teardown()
     m.top.setFocus(true)
 end sub
 
+sub syncDemoNote()
+    m.demoNote.visible = m.nav.visible and m.lib <> invalid and m.lib.demo = true
+end sub
+
+sub onDemo()
+    m.task.demo = true
+    m.msgBody.text = "loading the demo…"
+    m.setup.visible = false
+    m.demoBtn.visible = false
+    m.top.setFocus(true)
+end sub
+
 sub onLibrary()
     m.lib = m.task.lib
-    m.tabNames = ["home", "movies", "tv", "search", "settings"]
-    m.nav.names = m.tabNames
     m.root = m.task.root
     m.message.visible = false
     tf = m.lib.tagfam
     if tf = invalid then tf = {}
     if m.global.hasField("tagfam") then m.global.tagfam = tf else m.global.addFields({ tagfam: tf })
-    if m.lib.home <> invalid and m.lib.home.count() > 0
-        m.tabNames = ["home", "movies", "tv", "family videos", "search", "settings"]
-        m.nav.names = m.tabNames
-    end if
+    ' tabs for what the library has: no tv without shows (the demo), family videos only with them
+    m.tabNames = ["home", "movies"]
+    if m.lib.shows.count() > 0 then m.tabNames.push("tv")
+    if m.lib.home <> invalid and m.lib.home.count() > 0 then m.tabNames.push("family videos")
+    m.tabNames.append(["search", "settings"])
+    m.nav.names = m.tabNames
     m.nav.visible = true
     showTab(1)                                      ' start on movies: it's where we go most of the time
     if m.pendingLink <> invalid
@@ -408,7 +434,7 @@ sub play(a as object)
     if a.kind = "movie" or a.kind = "home"
         mv = invalid
         if a.kind = "home" then mv = m.lib.home[a.i] else mv = m.lib.movies[a.i]
-        items.push({ k: mv.k, url: m.root + mv.path, title: mv.title, line2: metaLine(mv), d: mv.runtime })
+        items.push({ k: mv.k, url: mediaUrl(m.root, mv.path), title: mv.title, line2: metaLine(mv), d: mv.runtime })
         p.request = { items: items, index: 0, from: a.from, show: "" }
     else
         sh = m.lib.shows[a.i]
@@ -419,7 +445,7 @@ sub play(a as object)
             for ei = 0 to eps.count() - 1
                 if si > a.s or (si = a.s and ei >= a.e)
                     ep = eps[ei]
-                    trimmed.push({ k: ep.k, url: m.root + ep.path, title: sh.title, line2: epLabel(ep), d: ep.runtime, s: si, e: ei })
+                    trimmed.push({ k: ep.k, url: mediaUrl(m.root, ep.path), title: sh.title, line2: epLabel(ep), d: ep.runtime, s: si, e: ei })
                 end if
             end for
         end for

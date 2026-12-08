@@ -58,7 +58,10 @@ v3 adds tags: movies and shows may carry `tags` (in the order given in tags.json
    prepared yet". In those cases (and for an unreadable library) a panel says "new to drive-in?" with the
    repo address and a QR code to it, so people can find the prep. The app watches the drive the whole
    time: unplugging it closes everything (saving playback) and returns here; plugging a prepared drive
-   back in reloads.
+   back in reloads. Below the panel, "watch the demo films" loads the built-in demo library
+   (`pkg:/demo/`, public-domain films streamed from the Internet Archive; a note by the nav bar says
+   so). The same happens for a deep link when there's no drive. Plugging in a prepared drive replaces
+   the demo.
 
 1. **Home** — an "i'm feeling lucky" button (top right, up from the first row) opens a random
    playable movie or show; rows: continue watching, recently added, 3 random tag rows (tags with 8+

@@ -1,6 +1,6 @@
 {
   "rootDir": "roku",
-  "files": ["manifest", "source/**/*", "components/**/*", "images/**/*", "fonts/**/*"],
+  "files": ["manifest", "source/**/*", "components/**/*", "images/**/*", "fonts/**/*", "demo/**/*"],
   "stagingDir": "build/staging",
   "retainStagingDir": true,
   "createPackage": false,

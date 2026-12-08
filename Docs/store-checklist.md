@@ -9,14 +9,14 @@ Roku updates them twice a year.
 | --- | --- | --- |
 | Launch beacon: `AppLaunchComplete` when the first screen is fully drawn | `MainScene.launched()`: fired once, on the movies grid, the start screen (no usable drive), or playback started by a deep link | done; confirm in the TV debug log |
 | Dialog beacons (login/EULA dialogs before home) | no dialogs before home | n/a |
-| Deep linking (`contentId` + `mediaType`, at launch and while running) | `main.brs` passes `args` / `roInput` to `MainScene.deepLink`. `contentId` is the item key from library.json. movie / episode / shortFormVideo play at once (resuming); series opens the show. Without a drive, the link waits for the library | done; test with Roku's Deep Linking Tester |
+| Deep linking (`contentId` + `mediaType`, at launch and while running) | `main.brs` passes `args` / `roInput` to `MainScene.deepLink`. `contentId` is the item key from library.json. movie / episode / shortFormVideo play at once (resuming); series opens the show. Without a drive, the link opens the demo library (use demo keys in the submission's deep-link test) | done; test with Roku's Deep Linking Tester |
 | Back exits from the first screen | start screen: Back leaves; nav bar: Back leaves | done |
 | No crash with no network / no drive | start screen with setup panel; watches for the drive | done |
 | Ads (RAF), purchases (Roku Pay), sign-in | none | n/a |
 | Instant Resume (4.14) | only for apps over 5 M streamed hours a month | n/a |
 | Voice keyboard for email/PIN/password | no such fields; search uses the voice keyboard anyway | done |
-| Reviewer can see the app working without our USB drive | **demo library** (not built yet) + review notes + screen recording | to do |
-| Static Analysis tool clean | `npm run cert` | to do (tool to install) |
+| Reviewer can see the app working without our USB drive | "watch the demo films" on the start screen (5 public-domain films streamed from the Internet Archive; `tools/demo/`) + review notes + screen recording | demo done; notes and recording to do |
+| Static Analysis tool clean | `npm run cert` (tool installed; needs Java 25+: `sudo pacman -S jre25-openjdk-headless`) | to do |
 | Channel Behavior Analysis (launch time, deep links) | run in the Developer Dashboard | to do |
 | Store listing: name, description, category, poster art, screenshots, privacy policy URL, support contact | | to do |
 | Signed package with a backed-up key | `npm run package`, [release.md](release.md) | done (needs `genkey` once) |

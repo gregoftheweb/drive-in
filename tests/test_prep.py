@@ -149,3 +149,28 @@ class HomeNames(unittest.TestCase):
         self.assertTrue(mp.needs_convert(hevc, ".mov"))
         good = {"container": "mov,mp4,m4a,3gp,3g2,mj2", "video": "h264", "audio": ["aac"], "subs": [], "height": 720, "duration": 60}
         self.assertFalse(mp.needs_convert(good, ".mp4"))
+
+
+class Demo(unittest.TestCase):
+    """The built-in demo library (roku/demo/, from tools/demo/build.py) ships inside the app."""
+    root = Path(__file__).resolve().parent.parent
+
+    def test_library_is_complete(self):
+        import json
+        lib = json.loads((self.root / "roku/demo/library.json").read_text())
+        self.assertTrue(lib["demo"])
+        self.assertEqual(lib["schema"], mp.SCHEMA)
+        vocab = mp.load_vocab()
+        for m in lib["movies"]:
+            self.assertTrue(m["path"].startswith("https://archive.org/download/"), m["title"])
+            for kind in ("thumb", "poster", "backdrop"):
+                self.assertTrue((self.root / "roku/demo" / m[kind]).is_file(), (m["title"], kind))
+            self.assertTrue(set(m["tags"]) <= set(vocab), m["title"])
+
+    def test_assemble(self):
+        a = {"k": "a", "title": "Zed", "year": 2001, "sort": "zed", "added": 1, "genres": ["Comedy"], "score": 5, "tags": ["cozy"]}
+        b = {"k": "b", "title": "Alpha", "year": 1999, "sort": "alpha", "added": 2, "genres": ["Comedy"], "score": 7, "tags": []}
+        lib = mp.assemble([a, b], [], [], mp.load_vocab())
+        self.assertEqual([m["k"] for m in lib["movies"]], ["b", "a"])
+        self.assertEqual(lib["letters"]["movie"], {"A": 0, "Z": 1})
+        self.assertEqual(lib["tagindex"]["cozy"]["items"], [["movie", 1]])

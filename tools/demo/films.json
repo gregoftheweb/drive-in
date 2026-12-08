@@ -1,0 +1,144 @@
+{
+ "_about": "The built-in demo library: public-domain films streamed from the Internet Archive, shown when no drive is plugged in (for Roku's reviewers and the curious). tools/demo/build.py turns this into roku/demo/. Descriptions are our own; art is made from the films' frames. Only add films whose public-domain status is well established.",
+ "films": [
+  {
+   "archive": "his_girl_friday",
+   "file": "his_girl_friday.mp4",
+   "title": "His Girl Friday",
+   "year": 1940,
+   "director": [
+    "Howard Hawks"
+   ],
+   "cast": [
+    "Cary Grant",
+    "Rosalind Russell",
+    "Ralph Bellamy"
+   ],
+   "genres": [
+    "Comedy",
+    "Romance"
+   ],
+   "tags": [
+    "screwball comedy",
+    "laugh out loud",
+    "new york",
+    "1920s–1940s",
+    "black & white"
+   ],
+   "tagline": "the fastest talk in town",
+   "overview": "A newspaper editor learns his star reporter, who is also his ex-wife, is quitting to remarry. He has one afternoon and one front-page murder story to win her back."
+  },
+  {
+   "archive": "MyManGodfrey1936",
+   "file": "MyManGodfrey1936.mp4",
+   "title": "My Man Godfrey",
+   "year": 1936,
+   "director": [
+    "Gregory La Cava"
+   ],
+   "cast": [
+    "William Powell",
+    "Carole Lombard",
+    "Alice Brady",
+    "Eugene Pallette"
+   ],
+   "genres": [
+    "Comedy",
+    "Romance"
+   ],
+   "tags": [
+    "screwball comedy",
+    "feel-good",
+    "new york",
+    "1920s–1940s",
+    "black & white"
+   ],
+   "tagline": "a scavenger hunt goes very right",
+   "overview": "A scatterbrained heiress finds a man living at the city dump during a society scavenger hunt and hires him as the family butler. He turns out to be the only sane person in the house."
+  },
+  {
+   "archive": "royal_wedding",
+   "file": "royal_wedding.mp4",
+   "title": "Royal Wedding",
+   "year": 1951,
+   "director": [
+    "Stanley Donen"
+   ],
+   "cast": [
+    "Fred Astaire",
+    "Jane Powell",
+    "Peter Lawford",
+    "Sarah Churchill"
+   ],
+   "genres": [
+    "Music",
+    "Romance",
+    "Comedy"
+   ],
+   "tags": [
+    "classic musical",
+    "weddings",
+    "britain & ireland",
+    "feel-good",
+    "1950s–60s"
+   ],
+   "tagline": "dancing on the ceiling",
+   "overview": "A brother-and-sister song-and-dance act takes their show to London for the royal wedding, and both fall in love along the way. Includes Fred Astaire's famous dance on the walls and ceiling."
+  },
+  {
+   "archive": "Detour",
+   "file": "Detour.mp4",
+   "title": "Detour",
+   "year": 1945,
+   "director": [
+    "Edgar G. Ulmer"
+   ],
+   "cast": [
+    "Tom Neal",
+    "Ann Savage",
+    "Claudia Drake"
+   ],
+   "genres": [
+    "Crime",
+    "Drama"
+   ],
+   "tags": [
+    "film noir",
+    "road trip",
+    "dark & gritty",
+    "1920s–1940s",
+    "black & white"
+   ],
+   "tagline": "fate sticks out its foot",
+   "overview": "A nightclub pianist hitchhikes from New York to Los Angeles to join his girlfriend. One bad break on the road leads to another, and then he picks up the wrong passenger."
+  },
+  {
+   "archive": "MyMovie_20190318",
+   "file": "My Movie.mp4",
+   "title": "Sherlock Jr.",
+   "year": 1924,
+   "director": [
+    "Buster Keaton"
+   ],
+   "cast": [
+    "Buster Keaton",
+    "Kathryn McGuire",
+    "Joe Keaton",
+    "Ward Crane"
+   ],
+   "genres": [
+    "Comedy"
+   ],
+   "tags": [
+    "slapstick",
+    "laugh out loud",
+    "quirky",
+    "1920s–1940s",
+    "black & white"
+   ],
+   "tagline": "a silent comedy, with a music score",
+   "overview": "A movie projectionist who dreams of being a detective is framed for a theft. He falls asleep at work and walks right into the film on the screen.",
+   "frame": 2400
+  }
+ ]
+}
