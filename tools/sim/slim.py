@@ -23,6 +23,11 @@ def main():
     max_video = int(sys.argv[3]) if len(sys.argv) > 3 else 0
     pkg = os.path.join(drive, ".drivein")
     dst = os.path.join(out, ".drivein")
+    os.makedirs(out, exist_ok=True)
+    if not os.path.exists(os.path.join(pkg, "library.json")):
+        # an unprepared drive: the app should say so (and show where to get prep)
+        open(os.path.join(out, "README.txt"), "w").write("unprepared drive for the simulator\n")
+        return
     os.makedirs(dst, exist_ok=True)
     shutil.copy2(os.path.join(pkg, "library.json"), dst)
     for sub in sorted(os.listdir(os.path.join(pkg, "art"))):

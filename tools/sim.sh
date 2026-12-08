@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Run Drive-In in the brs-engine browser simulator against a prepared drive.
-# Usage: tools/sim.sh DRIVE [PORT]   (DRIVE must already have .drivein from prep)
+# Usage: tools/sim.sh DRIVE [PORT]   (an unprepared DRIVE shows the app's "not prepared" screen)
 # The simulator takes at most 32 MB of drive, so tools/sim/slim.py copies library.json with the art
 # re-encoded small. Videos under SIM_MAX_MB (default 0 = none) are added if they still fit.
 set -euo pipefail

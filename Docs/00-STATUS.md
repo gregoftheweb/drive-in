@@ -1,6 +1,6 @@
 # Drive-In — status
 
-**Version 0.11.0** (2026-12-08). 0.10.0 is installed and tested on a Roku Ultra.
+**Version 0.11.1** (2026-12-08). 0.11.0 is installed and tested on a Roku Ultra.
 
 ## Done
 
@@ -33,6 +33,9 @@
 - **Voice search** (0.11): the search keyboard takes voice (hold the mic button). Voice needs internet, so
   when the Roku is offline a line under the keyboard says to type instead. Test voice on the TV; the
   simulator can't do voice.
+- **Where to get prep** (0.11.1): with no drive, or a drive that isn't prepared (or can't be read), the
+  start screen shows "new to drive-in?", the repo address and a QR code for it
+  (`roku/images/setup-qr.png`, made with `qrencode`).
 - **Simulator:** `tools/sim/slim.py` shrinks the art so a full drive fits the simulator's 32 MB.
 - **Prep overrides:**
   - Movies: `"tmdb": "none"` for films set up by hand.
@@ -43,12 +46,18 @@
 
 ## Next
 
-1. **Test 0.11 on the TV:** run `npm run deploy -- ROKU_IP`. The maintainer is living with the tags for a
-   while. Tags show up with family prefixes, and agents flagged possible additions: fan edit, sports
-   drama, thriller, an asia setting, an 1700s–1800s setting.
+1. **Drive swaps:** once a library has loaded, the app doesn't notice the drive being unplugged or
+   replaced, so after re-prepping you have to reopen the app. Fix this before the store.
 2. **Later tag ideas:** a mood for "feeling lucky", and pills on the show page (it shows a plain tag line).
-3. **The Roku Channel Store:** publish Drive-In formally. The maintainer has ideas for making publishing
-   go smoothly; hear them first.
+3. **The Roku Channel Store:** proposed plan (2026-12-08):
+   - Publish as a public channel; use beta channels (20 testers, 120 days) only for testing.
+   - A demo library (public-domain films, streamed) when no drive is plugged in, so the reviewer sees
+     a working app.
+   - Certification basics: the launch beacon, deep linking, Instant Resume, and `npm run cert` with
+     Roku's static and behaviour analysis tools.
+   - A signed-package script, with the signing key backed up.
+   - Store artwork from the simulator, a setup page on columbiafoundry.com, and review notes with a
+     screen recording.
 4. The brief hasn't yet been tried end to end with a fresh assistant and a new user.
 
 ## Working files
