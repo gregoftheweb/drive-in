@@ -52,6 +52,10 @@
   Fixes: `prep --find` for TMDB ids (it had called the API by hand and printed the key), override keys
   copy the report's capitals, `ok: true` when renames are refused, episode order and tags in the
   checklist.
+- **Opus audio** (2026-12-08): Opus in an MP4 is silent on the Roku Ultra. Prep now reports Opus/Vorbis-only
+  MP4s as WON'T PLAY, and `tools/reencode.sh` copies H.264 video untouched and only re-encodes the audio.
+  My Man Godfrey in the master library is fixed (original in `_replaced-originals/`); the transfer
+  stick's copy still needs the fixed file.
 - **Simulator:** `tools/sim/slim.py` shrinks the art so a full drive fits the simulator's 32 MB.
 - **Prep overrides:**
   - Movies: `"tmdb": "none"` for films set up by hand.
@@ -69,8 +73,6 @@
      `AppLaunchComplete`, and `npm run cert` once Java 25 is installed.
    - Store listing: artwork, a setup page on columbiafoundry.com, a privacy policy, review notes and a
      screen recording.
-3. **Check on the TV:** My Man Godfrey on the transfer stick has Opus audio in an MP4. Prep counts
-   Opus as playable; confirm that it plays.
 
 ## Working files
 
