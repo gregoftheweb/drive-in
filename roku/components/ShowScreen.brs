@@ -11,6 +11,9 @@ sub init()
     m.overview.font = font(24)
     m.overview.color = t.text
     m.overview.lineSpacing = 6
+    m.tags = m.top.findNode("tags")
+    m.tags.font = font(22)
+    m.tags.color = t.muted
     m.seasons = m.top.findNode("seasons")
     m.seasons.font = font(26)
     m.seasons.focusedFont = font(26, true)
@@ -40,6 +43,8 @@ sub draw()
     m.title.text = it.title
     m.meta.text = metaLine(it) + "  ·  " + it.count.toStr() + " episodes"
     m.overview.text = it.overview
+    m.tags.text = tagLine(it)
+    m.tags.translation = [96, 212 + m.overview.boundingRect().height + 14]
     sc = CreateObject("roSGNode", "ContentNode")
     for each se in it.seasons
         c = sc.createChild("ContentNode")

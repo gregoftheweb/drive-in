@@ -1,7 +1,7 @@
 title=Drive-In
 subtitle=Movies and TV from a USB drive
 major_version=0
-minor_version=10
+minor_version=11
 build_version=0
 ui_resolutions=fhd
 mm_icon_focus_fhd=pkg:/images/icon_fhd.png

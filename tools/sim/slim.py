@@ -1,0 +1,50 @@
+#!/usr/bin/env python3
+"""Build a light copy of a drive's package for the browser simulator.
+
+brs-engine hands the mounted drive to the app through a shared buffer of 32 MB, and a drop larger than
+that is silently dropped, so the app shows "plug in the movie drive". A full library's art is hundreds
+of MB, so this copies library.json and re-encodes the art at simulator quality (same file names, so the
+paths in library.json still work; the Poster nodes scale the smaller images up).
+
+Usage: slim.py DRIVE OUT [MAX_VIDEO_MB]
+"""
+import os
+import shutil
+import sys
+
+from PIL import Image
+
+# art folder -> (max width, max height, jpeg quality)
+SIZES = {"t": (200, 300, 55), "p": (200, 300, 55), "b": (480, 270, 45), "e": (240, 135, 45)}
+
+
+def main():
+    drive, out = sys.argv[1], sys.argv[2]
+    max_video = int(sys.argv[3]) if len(sys.argv) > 3 else 0
+    pkg = os.path.join(drive, ".drivein")
+    dst = os.path.join(out, ".drivein")
+    os.makedirs(dst, exist_ok=True)
+    shutil.copy2(os.path.join(pkg, "library.json"), dst)
+    for sub in sorted(os.listdir(os.path.join(pkg, "art"))):
+        w, h, q = SIZES.get(sub, (240, 360, 50))
+        src_dir, dst_dir = os.path.join(pkg, "art", sub), os.path.join(dst, "art", sub)
+        os.makedirs(dst_dir, exist_ok=True)
+        for name in os.listdir(src_dir):
+            with Image.open(os.path.join(src_dir, name)) as im:
+                im = im.convert("RGB")
+                im.thumbnail((w, h))
+                im.save(os.path.join(dst_dir, name), "JPEG", quality=q, optimize=True)
+    # Small videos (trailers, extras) let playback be tried; 0 = none.
+    if max_video:
+        for root, dirs, files in os.walk(drive):
+            dirs[:] = [d for d in dirs if d != ".drivein"]
+            for f in files:
+                p = os.path.join(root, f)
+                if os.path.getsize(p) < max_video * 1024 * 1024:
+                    rel = os.path.relpath(p, drive)
+                    os.makedirs(os.path.join(out, os.path.dirname(rel)), exist_ok=True)
+                    shutil.copy2(p, os.path.join(out, rel))
+
+
+if __name__ == "__main__":
+    main()

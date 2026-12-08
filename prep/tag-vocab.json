@@ -1,0 +1,610 @@
+{
+ "_about": "Drive-In tag list. The AI tags each title only from this list; prep rejects anything else. Family names show in the app as 'family › tag'.",
+ "version": 1,
+ "families": [
+  {
+   "family": "western",
+   "tags": [
+    {
+     "tag": "classic western",
+     "means": "studio-era heroes, clear right and wrong"
+    },
+    {
+     "tag": "spaghetti western",
+     "means": "Italian-made westerns, Leone style"
+    },
+    {
+     "tag": "revisionist western",
+     "means": "morally grey, the myth questioned"
+    },
+    {
+     "tag": "cavalry western",
+     "means": "forts, troopers, the frontier army"
+    },
+    {
+     "tag": "lawmen & outlaws",
+     "means": "marshals, gunfights, showdowns"
+    },
+    {
+     "tag": "trail drive & frontier",
+     "means": "cattle drives, wagon trains, settling"
+    },
+    {
+     "tag": "comedy western",
+     "means": "played for laughs"
+    },
+    {
+     "tag": "sci-fi western",
+     "means": "the west mixed with sci-fi or the weird"
+    },
+    {
+     "tag": "modern western",
+     "means": "western values in a later setting"
+    }
+   ]
+  },
+  {
+   "family": "crime & mystery",
+   "tags": [
+    {
+     "tag": "heist",
+     "means": "planning and pulling the big job"
+    },
+    {
+     "tag": "con game",
+     "means": "swindles and grifters"
+    },
+    {
+     "tag": "film noir",
+     "means": "1940s–50s shadows, femmes fatales"
+    },
+    {
+     "tag": "neo-noir",
+     "means": "noir made later"
+    },
+    {
+     "tag": "whodunit",
+     "means": "a puzzle to solve, detectives"
+    },
+    {
+     "tag": "gangsters & the mob",
+     "means": "organised crime"
+    },
+    {
+     "tag": "hitman",
+     "means": "killers for hire"
+    },
+    {
+     "tag": "conspiracy",
+     "means": "hidden plots, codes, cover-ups"
+    },
+    {
+     "tag": "courtroom",
+     "means": "trials and lawyers"
+    },
+    {
+     "tag": "prison & escape",
+     "means": "locked up, breaking out"
+    },
+    {
+     "tag": "hitchcock suspense",
+     "means": "wrong man, slow-wound suspense"
+    }
+   ]
+  },
+  {
+   "family": "action & adventure",
+   "tags": [
+    {
+     "tag": "bond-style spy",
+     "means": "gadgets, glamour, villains' lairs"
+    },
+    {
+     "tag": "espionage thriller",
+     "means": "grittier spycraft"
+    },
+    {
+     "tag": "one against many",
+     "means": "lone hero, a building full of bad guys"
+    },
+    {
+     "tag": "buddy action",
+     "means": "mismatched partners"
+    },
+    {
+     "tag": "action comedy",
+     "means": "action that's mostly for laughs"
+    },
+    {
+     "tag": "superhero",
+     "means": "capes and powers"
+    },
+    {
+     "tag": "swashbuckler",
+     "means": "swords, sails, derring-do"
+    },
+    {
+     "tag": "treasure hunt",
+     "means": "maps, clues, buried loot"
+    },
+    {
+     "tag": "pulp adventure",
+     "means": "serial-style thrills"
+    },
+    {
+     "tag": "survival",
+     "means": "stranded or castaway, against nature"
+    },
+    {
+     "tag": "cars & chases",
+     "means": "driving is the point"
+    },
+    {
+     "tag": "road trip",
+     "means": "the journey is the story"
+    }
+   ]
+  },
+  {
+   "family": "science fiction",
+   "tags": [
+    {
+     "tag": "space opera",
+     "means": "galactic sagas"
+    },
+    {
+     "tag": "space exploration",
+     "means": "realistic space, astronauts"
+    },
+    {
+     "tag": "first contact",
+     "means": "meeting aliens, peacefully"
+    },
+    {
+     "tag": "alien invasion",
+     "means": "aliens attack"
+    },
+    {
+     "tag": "time travel",
+     "means": "including time loops"
+    },
+    {
+     "tag": "cyberpunk & virtual worlds",
+     "means": "hackers, simulations, neon"
+    },
+    {
+     "tag": "dystopia",
+     "means": "the future gone wrong"
+    },
+    {
+     "tag": "robots & ai",
+     "means": "machines with minds"
+    },
+    {
+     "tag": "sci-fi comedy",
+     "means": "sci-fi played for laughs"
+    }
+   ]
+  },
+  {
+   "family": "fantasy & supernatural",
+   "tags": [
+    {
+     "tag": "epic fantasy",
+     "means": "quests in invented worlds"
+    },
+    {
+     "tag": "sword & sorcery",
+     "means": "barbarians, dragons, magic swords"
+    },
+    {
+     "tag": "fairy tale",
+     "means": "princesses, curses, happily ever after"
+    },
+    {
+     "tag": "witches & wizards",
+     "means": "magic schools, spellcasters"
+    },
+    {
+     "tag": "myth & legend",
+     "means": "Arthur, Robin Hood, old tales"
+    },
+    {
+     "tag": "everyday magic",
+     "means": "one magic twist in the real world"
+    },
+    {
+     "tag": "angels & afterlife",
+     "means": "heaven, ghosts, death personified"
+    },
+    {
+     "tag": "ghosts & monsters",
+     "means": "spooks and creatures, scary or not"
+    },
+    {
+     "tag": "gothic horror",
+     "means": "vampires, Frankenstein, Dracula"
+    }
+   ]
+  },
+  {
+   "family": "comedy",
+   "tags": [
+    {
+     "tag": "screwball comedy",
+     "means": "fast talk, battle of the sexes, 1930s–50s"
+    },
+    {
+     "tag": "spoof",
+     "means": "parody of a genre"
+    },
+    {
+     "tag": "slapstick",
+     "means": "pratfalls and sight gags"
+    },
+    {
+     "tag": "python & absurd",
+     "means": "surreal, silly"
+    },
+    {
+     "tag": "british comedy",
+     "means": "dry, gentle, village or family"
+    },
+    {
+     "tag": "teen comedy",
+     "means": "high school, the John Hughes years"
+    },
+    {
+     "tag": "rowdy comedy",
+     "means": "frat, raunch, best after the kids are in bed"
+    },
+    {
+     "tag": "crime comedy",
+     "means": "crooks played for laughs"
+    },
+    {
+     "tag": "satire",
+     "means": "sending up a target"
+    },
+    {
+     "tag": "fish out of water",
+     "means": "someone in the wrong world"
+    },
+    {
+     "tag": "family chaos",
+     "means": "holidays and relatives gone wrong"
+    },
+    {
+     "tag": "cult comedy",
+     "means": "odd, endlessly quotable"
+    },
+    {
+     "tag": "sports comedy",
+     "means": "sport played for laughs"
+    }
+   ]
+  },
+  {
+   "family": "romance",
+   "tags": [
+    {
+     "tag": "romantic comedy",
+     "means": "a modern rom-com"
+    },
+    {
+     "tag": "classic romance",
+     "means": "studio-era love stories"
+    },
+    {
+     "tag": "epic romance",
+     "means": "love against history"
+    },
+    {
+     "tag": "period romance",
+     "means": "bonnets, letters, ballrooms"
+    },
+    {
+     "tag": "enemies to lovers",
+     "means": "bickering turns to love"
+    },
+    {
+     "tag": "grown-up romance",
+     "means": "love later in life"
+    },
+    {
+     "tag": "fantasy romance",
+     "means": "love with magic or time twists"
+    },
+    {
+     "tag": "weddings",
+     "means": "the big day, chaos included"
+    },
+    {
+     "tag": "love triangle",
+     "means": "torn between two"
+    }
+   ]
+  },
+  {
+   "family": "drama",
+   "tags": [
+    {
+     "tag": "true story",
+     "means": "based on real events"
+    },
+    {
+     "tag": "biopic",
+     "means": "one real person's life"
+    },
+    {
+     "tag": "historical epic",
+     "means": "sweeping history"
+    },
+    {
+     "tag": "sword & sandal",
+     "means": "Rome, Greece, epics in armour"
+    },
+    {
+     "tag": "coming of age",
+     "means": "growing up"
+    },
+    {
+     "tag": "family drama",
+     "means": "parents, kids, siblings"
+    },
+    {
+     "tag": "small-town life",
+     "means": "a place and its people"
+    },
+    {
+     "tag": "showbiz",
+     "means": "Hollywood, the stage, performers"
+    },
+    {
+     "tag": "underdog",
+     "means": "the long shot who won't quit"
+    },
+    {
+     "tag": "food & cooking",
+     "means": "the kitchen at the centre"
+    },
+    {
+     "tag": "royalty & court",
+     "means": "crowns and palace intrigue"
+    }
+   ]
+  },
+  {
+   "family": "war",
+   "tags": [
+    {
+     "tag": "world war ii",
+     "means": "set in WWII"
+    },
+    {
+     "tag": "men on a mission",
+     "means": "a team behind enemy lines"
+    },
+    {
+     "tag": "pow camp",
+     "means": "captured, and plotting escape"
+    },
+    {
+     "tag": "war at sea",
+     "means": "ships and submarines"
+    },
+    {
+     "tag": "air war",
+     "means": "fighter and bomber crews"
+    },
+    {
+     "tag": "war comedy",
+     "means": "war played for laughs"
+    },
+    {
+     "tag": "home front & aftermath",
+     "means": "war's effect on people away from battle"
+    }
+   ]
+  },
+  {
+   "family": "music & musicals",
+   "tags": [
+    {
+     "tag": "classic musical",
+     "means": "studio-era song and dance"
+    },
+    {
+     "tag": "modern musical",
+     "means": "made after about 1990"
+    },
+    {
+     "tag": "jukebox musical",
+     "means": "built on existing pop songs"
+    },
+    {
+     "tag": "bands & music lovers",
+     "means": "musicians, fans, record shops"
+    },
+    {
+     "tag": "big band & crooners",
+     "means": "1940s band and holiday movies"
+    }
+   ]
+  },
+  {
+   "family": "mood",
+   "tags": [
+    {
+     "tag": "feel-good",
+     "means": "you'll end smiling"
+    },
+    {
+     "tag": "laugh out loud",
+     "means": "the jokes are the point"
+    },
+    {
+     "tag": "heartwarming",
+     "means": "gentle, kind, sweet"
+    },
+    {
+     "tag": "tearjerker",
+     "means": "have tissues"
+    },
+    {
+     "tag": "rousing",
+     "means": "stand-up-and-cheer triumph"
+    },
+    {
+     "tag": "edge of your seat",
+     "means": "tense, gripping"
+    },
+    {
+     "tag": "dark & gritty",
+     "means": "violent or bleak"
+    },
+    {
+     "tag": "mind-bender",
+     "means": "twisty, makes you think"
+    },
+    {
+     "tag": "slow & thoughtful",
+     "means": "contemplative, patient"
+    },
+    {
+     "tag": "epic scale",
+     "means": "big, sweeping, long"
+    },
+    {
+     "tag": "cozy",
+     "means": "comfort watch, rainy evening"
+    },
+    {
+     "tag": "quirky",
+     "means": "offbeat, odd charm"
+    },
+    {
+     "tag": "swoony",
+     "means": "romance to sigh over"
+    },
+    {
+     "tag": "spooky fun",
+     "means": "Halloween without real scares"
+    }
+   ]
+  },
+  {
+   "family": "setting",
+   "tags": [
+    {
+     "tag": "the old west"
+    },
+    {
+     "tag": "ancient world"
+    },
+    {
+     "tag": "medieval & knights"
+    },
+    {
+     "tag": "regency & victorian"
+    },
+    {
+     "tag": "1920s–1940s"
+    },
+    {
+     "tag": "1950s–60s"
+    },
+    {
+     "tag": "outer space"
+    },
+    {
+     "tag": "the high seas"
+    },
+    {
+     "tag": "the wilderness"
+    },
+    {
+     "tag": "small town"
+    },
+    {
+     "tag": "new york"
+    },
+    {
+     "tag": "britain & ireland"
+    },
+    {
+     "tag": "europe abroad"
+    },
+    {
+     "tag": "aviation"
+    }
+   ]
+  },
+  {
+   "family": "source",
+   "tags": [
+    {
+     "tag": "classic novel"
+    },
+    {
+     "tag": "jane austen"
+    },
+    {
+     "tag": "shakespeare"
+    },
+    {
+     "tag": "comic book"
+    },
+    {
+     "tag": "remake"
+    }
+   ]
+  },
+  {
+   "family": "format",
+   "tags": [
+    {
+     "tag": "computer animation"
+    },
+    {
+     "tag": "hand-drawn animation"
+    },
+    {
+     "tag": "stop-motion"
+    },
+    {
+     "tag": "anime"
+    },
+    {
+     "tag": "muppets & puppets"
+    },
+    {
+     "tag": "black & white"
+    },
+    {
+     "tag": "documentary & live show"
+    }
+   ]
+  },
+  {
+   "family": "audience & occasion",
+   "tags": [
+    {
+     "tag": "family movie night"
+    },
+    {
+     "tag": "little kids"
+    },
+    {
+     "tag": "christmas"
+    },
+    {
+     "tag": "date night"
+    },
+    {
+     "tag": "sports"
+    }
+   ]
+  }
+ ]
+}

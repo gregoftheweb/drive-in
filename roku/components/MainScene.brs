@@ -60,6 +60,9 @@ sub onLibrary()
     m.lib = m.task.lib
     m.root = m.task.root
     m.message.visible = false
+    tf = m.lib.tagfam
+    if tf = invalid then tf = {}
+    if m.global.hasField("tagfam") then m.global.tagfam = tf else m.global.addFields({ tagfam: tf })
     if m.lib.home <> invalid and m.lib.home.count() > 0
         m.tabNames = ["home", "movies", "tv", "family videos", "search", "settings"]
         m.nav.names = m.tabNames
@@ -77,7 +80,7 @@ function tabScreen(i as integer) as object
     if name = "home"
         s = CreateObject("roSGNode", "HomeScreen")
         s.continueRow = continueRow()
-        s.rows = m.task.rowNodes
+        s.rows = homeRows()
     else if name = "movies"
         s = CreateObject("roSGNode", "GridScreen")
         s.heading = "movies"
@@ -125,7 +128,12 @@ sub showTab(i as integer)
     for each s in m.stack
         m.screens.removeChild(s)
     end for
+    fresh = not m.tabs.doesExist(m.tabNames[i])
     s = tabScreen(i)
+    if m.tabNames[i] = "home" and not fresh
+        s.continueRow = continueRow()
+        s.rows = homeRows()                         ' new tag rows each visit
+    end if
     m.stack = [s]
     m.screens.appendChild(s)
     m.nav.index = i
@@ -179,6 +187,12 @@ sub onAction(ev as object)
         if pick <> invalid then openItem(pick.kind, pick.i)
     else if a.do = "play"
         play(a)
+    else if a.do = "search"
+        sc = CreateObject("roSGNode", "SearchScreen")
+        sc.root = m.root
+        sc.index = searchIndex()
+        sc.query = a.query
+        push(sc)
     else if a.do = "back"
         if m.stack.count() > 1 then pop()
     end if
@@ -200,6 +214,78 @@ sub openItem(kind as string, i as integer)
         push(sh)
     end if
 end sub
+
+' ---------------------------------------------------------------- tags
+
+function tagIndex() as object
+    if m.lib.tagindex = invalid then return {}
+    return m.lib.tagindex
+end function
+
+function tagCard(ref as object) as object
+    if ref[0] = "show" then return card(m.lib.shows[ref[1]], "show", ref[1])
+    return card(m.lib.movies[ref[1]], "movie", ref[1])
+end function
+
+' a row of up to 28 titles with the tag, in a random order
+function tagRow(t as string) as object
+    row = CreateObject("roSGNode", "ContentNode")
+    row.title = tagTitle(t)
+    refs = []
+    for each r in tagIndex()[t].items
+        refs.push(r)
+    end for
+    for i = refs.count() - 1 to 1 step -1
+        j = Rnd(i + 1) - 1
+        x = refs[i]
+        refs[i] = refs[j]
+        refs[j] = x
+    end for
+    for each ref in refs
+        if row.getChildCount() >= 28 then exit for
+        row.appendChild(tagCard(ref))
+    end for
+    return row
+end function
+
+' Home rows: prep's rows with 3 random tag rows (8+ titles) after the first one, and the
+' christmas row on top from Dec 1 to 26. A fresh pick each time home is opened.
+function homeRows() as object
+    ix = tagIndex()
+    pool = []
+    for each t in ix
+        if t <> "christmas" and ix[t].items.count() >= 8 then pool.push(t)
+    end for
+    picks = []
+    while picks.count() < 3 and pool.count() > 0
+        j = Rnd(pool.count()) - 1
+        picks.push(pool[j])
+        pool.delete(j)
+    end while
+    out = []
+    d = CreateObject("roDateTime")
+    d.toLocalTime()
+    if d.getMonth() = 12 and d.getDayOfMonth() <= 26 and ix["christmas"] <> invalid
+        xmas = tagRow("christmas")
+        xmas.title = "christmas"
+        out.push(xmas)
+    end if
+    base = m.task.rowNodes
+    for i = 0 to base.count() - 1
+        out.push(base[i])
+        if i = 0
+            for each t in picks
+                out.push(tagRow(t))
+            end for
+        end if
+    end for
+    if base.count() = 0
+        for each t in picks
+            out.push(tagRow(t))
+        end for
+    end if
+    return out
+end function
 
 ' I'm feeling lucky: any playable movie or any show, each title equally likely, never the same twice running
 function luckyPick() as object
@@ -332,15 +418,25 @@ function keyIndex() as object
     return idx
 end function
 
+' "|spaghetti western|epic scale|" (folded like a search query), for exact tag matches in search
+function foldTags(it as object) as string
+    if it.tags = invalid or it.tags.count() = 0 then return ""
+    parts = []
+    for each t in it.tags
+        parts.push(foldQuery(t))
+    end for
+    return "|" + parts.join("|") + "|"
+end function
+
 function searchIndex() as object
     out = []
     for i = 0 to m.lib.movies.count() - 1
         it = m.lib.movies[i]
-        out.push({ kind: "movie", i: i, ft: it.ft, s: it.search, sk: it.sort, title: it.title, year: it.year, thumb: it.thumb, playable: it.playable })
+        out.push({ kind: "movie", i: i, ft: it.ft, s: it.search, sk: it.sort, title: it.title, year: it.year, thumb: it.thumb, playable: it.playable, tg: foldTags(it) })
     end for
     for i = 0 to m.lib.shows.count() - 1
         it = m.lib.shows[i]
-        out.push({ kind: "show", i: i, ft: it.ft, s: it.search, sk: it.sort, title: it.title, year: it.year, thumb: it.thumb, playable: true })
+        out.push({ kind: "show", i: i, ft: it.ft, s: it.search, sk: it.sort, title: it.title, year: it.year, thumb: it.thumb, playable: true, tg: foldTags(it) })
     end for
     for i = 0 to m.lib.home.count() - 1
         it = m.lib.home[i]

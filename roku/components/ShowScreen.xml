@@ -17,6 +17,7 @@
     <Label id="title" translation="[96,96]" width="1700"/>
     <Label id="meta" translation="[96,168]" width="1700"/>
     <Label id="overview" translation="[96,212]" width="1400" wrap="true" maxLines="3"/>
+    <Label id="tags" translation="[96,330]" width="1700" maxLines="1"/>
     <LabelList id="seasons" translation="[96,400]" itemSize="[300,58]" itemSpacing="[0,8]" numRows="10"
       vertFocusAnimationStyle="floatingFocus" focusBitmapUri="pkg:/images/fill.9.png"/>
     <Group clippingRect="[-10,-10,1370,640]" translation="[470,400]">

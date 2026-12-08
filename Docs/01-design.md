@@ -33,6 +33,7 @@ Folder names `Movies` / `TV Shows` (also `TV`, `Shows`, `Series`) are found case
 .drivein/
   library.json        index the app reads (schema below)
   overrides.json      your fixes, never overwritten by prep
+  tags.json           tags per title (written by the owner's AI, from prep/tag-vocab.json; prep only reads it)
   report.txt          last run's report (also printed)
   cache/              TMDB responses, so re-runs don't refetch
   art/t/<key>.jpg     grid poster 200×300
@@ -47,18 +48,27 @@ Folder names `Movies` / `TV Shows` (also `TV`, `Shows`, `Series`) are found case
 tokens: title words, year, cast, director, genres — lowercase, accents and punctuation
 removed) and `playable` / `why`.
 
+v3 adds tags: movies and shows may carry `tags` (in the order given in tags.json; also folded into
+`search`), `tagfam` maps each tag used to its family, and `tagindex` maps each tag to
+`{items: [[kind, i], …] A–Z, letters: {letter: first position}}` for tag grids and home rows.
+
 ## App screens
 
 1. **Home** — an "i'm feeling lucky" button (top right, up from the first row) opens a random
-   playable movie or show; rows: continue watching, recently added, a few genre rows; top nav
+   playable movie or show; rows: continue watching, recently added, 3 random tag rows (tags with 8+
+   titles, a new pick each visit), a few genre rows; Dec 1–26 a "christmas" row on top; top nav
    `home · movies · tv · family videos · search · settings` (family videos only when the drive has a
    `Home Videos` folder; see README, "Family Videos").
 2. **Movies / TV** — A–Z poster grid (7 across, whole rows only) with a `# A … Z` rail on the
    right; letters without titles dimmed and skipped.
-3. **Search** — on-screen keyboard left, live results grid right. Ranking: title prefix >
+3. **Search** — on-screen keyboard left (DynamicMiniKeyboard: letters, digits and voice: hold the mic
+   button), live results grid right. Voice needs Roku's servers, so a line under the keyboard says when the
+   box has no internet (checked every 5 s); typing always works. Ranking: title prefix >
    title word prefix > cast/director > genre/year.
 4. **Movie details** — backdrop, poster, year · runtime · rating · genres, overview, cast,
-   `play` / `resume 1:12:04` / `from start`.
+   tag pills (family name, then its tags; up from the buttons), `play` / `resume 1:12:04` / `from start`.
+   OK on a pill opens search with the tag typed in; when the query is exactly a tag, search shows every
+   title with it (movies and shows) and nothing else. Back returns to the title.
 5. **Show** — seasons list left, episodes (still, number, title, overview) right.
 6. **Player** — Roku Video node; position saved every 10 s; next episode offered at end.
 7. **Settings** — accent palette swatches: Tron Aqua (default) #23C8FF, McLaren #FF8700,

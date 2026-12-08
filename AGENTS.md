@@ -15,12 +15,14 @@ that writes a complete package to `DRIVE/.drivein/`. The Roku app only reads tha
 ```
 AI-PREP-BRIEF.md         the playbook for preparing a drive with its owner (the main user doc)
 prep/drivein_prep.py     the engine: scan → TMDB match → art → playability → library.json + report (one file)
+prep/tag-vocab.json      the approved tag list (families → tags); tags.json on the drive may use only these
 roku/                    SceneGraph app (BrightScript): MainScene, NavBar, GridScreen, DetailsScreen,
                          ShowScreen, HomeScreen, SearchScreen, SettingsScreen, PlayerScreen, LibraryTask
 roku/manifest            app version (major/minor/build) — keep in step with package.json
 tests/test_prep.py       unittest: name parsing, matching, family-video dates, playability
 tools/deploy.mjs         npm run deploy -- ROKU_IP   (prompts for the dev password; never store it)
 tools/sim.sh             browser simulator against a prepared drive → http://127.0.0.1:8099
+                         (tools/sim/slim.py shrinks the art: the simulator takes 32 MB of drive at most)
 tools/reencode.sh        re-encode movies/TV the Roku can't play (originals moved, not deleted)
 Docs/01-design.md        design + package format (library.json schema)
 Docs/local/              the maintainer's personal working files — gitignored, never commit
