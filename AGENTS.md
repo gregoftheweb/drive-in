@@ -24,12 +24,14 @@ tools/deploy.mjs         npm run deploy -- ROKU_IP   (prompts for the dev passwo
 tools/package.mjs        npm run package -- ROKU_IP  signed store package (Docs/release.md); passwords never stored
 tools/cert.sh            npm run cert                Roku's static analysis on the built app
 tools/sim.sh             browser simulator against a prepared drive → http://127.0.0.1:8099
-                         (tools/sim/slim.py shrinks the art: the simulator takes 32 MB of drive at most)
+                         (tools/sim/slim.py shrinks the art: the simulator takes 32 MB of drive at most;
+                         SIM_SHOTS=60 builds a full-quality, family-free library for store screenshots)
 tools/demo/              the built-in demo library: films.json (public-domain films) → build.py → roku/demo/
 tools/reencode.sh        re-encode movies/TV the Roku can't play (originals moved, not deleted)
 Docs/01-design.md        design + package format (library.json schema)
 Docs/release.md          signing key, packaging, store upload
 Docs/store-checklist.md  Roku certification criteria and how Drive-In meets each
+Docs/00-STATUS.md        where things stand and what's next: read it first
 Docs/local/              the maintainer's personal working files — gitignored, never commit
 ```
 
@@ -41,11 +43,17 @@ npm test                                   # python3 -m unittest discover -s tes
 npx bsc                                    # compile/validate the Roku app (BrighterScript)
 tools/sim.sh /run/media/$USER/DRIVE        # simulator
 npm run deploy -- 192.168.x.y              # sideload to a Roku in developer mode
+npm run cert                               # Roku's static analysis (needs Java 25+; finds it itself)
+npm run package -- 192.168.x.y             # signed store package (Docs/release.md)
+python3 prep/drivein_prep.py --find "Title 1999" [--tv]   # TMDB ids for overrides; never call TMDB by hand
 python3 prep/drivein_prep.py DRIVE [--offline] [--report] [--convert-home --originals DIR]
 ```
 
-Run `npm test` and `npx bsc` before you call a change done. For screens, check the simulator or ask the
-owner to look on the TV.
+Run `npm test` and `npx bsc` before you call a change done, and `npm run cert` before a store release.
+For screens, check the simulator or ask the owner to look on the TV. In the simulator, drive keys with
+`brs.sendKeyPress('down')` from the page (clicks and typed keys get lost), and `brs.umountExt()` /
+`brs.mountExt()` unplug and replug the drive. The window must be on screen or nothing is drawn. Streams
+from other sites (the demo films) don't play there; test those on the TV.
 
 ## Rules
 
@@ -70,4 +78,15 @@ owner to look on the TV.
 - **Secrets:** the TMDB key is read from `~/.config/drivein/tmdb_key` (never print it). The Roku dev
   password is only ever typed by the owner.
 - **Versions:** bump `roku/manifest` and `package.json` together for any user-visible change.
-- **Git:** work on a branch and open a PR. The maintainer merges.
+- **Git:** work on a branch and open a PR. The maintainer merges. Build store packages only from a
+  clean, pulled `main`.
+- **Roku Channel Store** (channel 901407, live from 2026-12-10 if certified):
+  - Every release follows [Docs/release.md](Docs/release.md) and [Docs/store-checklist.md](Docs/store-checklist.md).
+  - The signing key's backup is the .pkg in `~/.config/columbiafoundry/roku/` plus the password, which
+    only the owner has. Never store or ask for that password.
+  - While a release is scheduled, changing anything in the Developer Dashboard cancels it.
+  - The owner clicks submit/publish and accepts agreements.
+- **The demo library** (`tools/demo/`) is what Roku's reviewers see without a drive. Keep it working and
+  public-domain only. Its descriptions are our own; never paste TMDB text into it.
+- **Videos must play on Roku:** Opus or Vorbis audio in an MP4 is silent, so prep flags it. Fix it with
+  `tools/reencode.sh`, which re-encodes only what's needed.

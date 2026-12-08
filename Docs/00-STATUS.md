@@ -1,6 +1,12 @@
 # Drive-In — status
 
-**Version 0.12.0** (2026-12-08). 0.11.1 is installed and tested on a Roku Ultra.
+**Version 0.12.1** (2026-12-08). Installed and tested on a Roku Ultra (OS 16.0.4).
+
+**Roku Channel Store:** 0.12.1 was submitted on 2026-12-08 (channel ID 901407, US only, Personal Media).
+It's scheduled to publish on **2026-12-10 at 10:00 PT** if it passes certification; Roku emails the result.
+Static analysis is clean (only the dialog-beacon reminder, which doesn't apply), and App Behavior Analysis
+passed all 4 tests. **Don't change anything in the dashboard until it's live: any edit cancels the
+scheduled release.**
 
 ## Done
 
@@ -56,6 +62,11 @@
   MP4s as WON'T PLAY, and `tools/reencode.sh` copies H.264 video untouched and only re-encodes the audio.
   My Man Godfrey in the master library is fixed (original in `_replaced-originals/`); the transfer
   stick's copy still needs the fixed file.
+- **Certification fixes** (0.12.1): `rsg_version=1.3` (packages set minimum firmware 15.1.0 at upload),
+  deprecated manifest fields removed, and memory warnings drop cached tab screens.
+- **Store listing:** descriptions, the icon as poster, and 6 screenshots taken with
+  `SIM_SHOTS=60 tools/sim.sh` (copies in `Docs/local/store-shots/`). Privacy and terms use
+  columbiafoundry.com/privacy/ and /terms/; support is support@columbiafoundry.com.
 - **Simulator:** `tools/sim/slim.py` shrinks the art so a full drive fits the simulator's 32 MB.
 - **Prep overrides:**
   - Movies: `"tmdb": "none"` for films set up by hand.
@@ -67,12 +78,17 @@
 ## Next
 
 1. **Later tag ideas:** a mood for "feeling lucky", and pills on the show page (it shows a plain tag line).
-2. **The Roku Channel Store, what's left:**
-   - Greg: a Roku developer account (developer.roku.com), then `genkey` on the Roku (Docs/release.md).
-   - Test on the TV: demo playback over the internet, deep links, the debug log showing
-     `AppLaunchComplete`, and `npm run cert` once Java 25 is installed.
-   - Store listing: artwork, a setup page on columbiafoundry.com, a privacy policy, review notes and a
-     screen recording.
+2. **After certification:** if Roku sends findings, fix them, bump the version, then `npm run package`,
+   upload with minimum firmware 15.1.0, and resubmit (Docs/release.md). Once live, put the store link in
+   the README and maybe add a Drive-In page on columbiafoundry.com (the listing's "learn more" link
+   points to GitHub for now).
+3. **`tools/reencode.sh`:** a full re-encode keeps the old extension (`.avi` holding MP4), so prep still
+   rejects the file. The output should be renamed to `.mp4`, and overrides/tags re-keyed.
+4. **The maintainer's library:** two family videos can't be read ("moov atom not found"). The "transfer"
+   test stick holds the dry run's `.drivein`, plus the old one set aside as `.drivein.before-dryrun`;
+   keep one of them.
+5. **Demo library:** five films. More would make a better demo; add only films whose public-domain
+   status is well established (`tools/demo/films.json`).
 
 ## Working files
 
