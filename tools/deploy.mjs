@@ -4,6 +4,7 @@
 import { rokuDeploy } from "roku-deploy";
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
+import { askHidden } from "./ask.mjs";
 
 const hosts = process.argv.slice(2);
 if (!hosts.length) {
@@ -31,33 +32,6 @@ try {
 }
 
 // 2. password, typed without echo
-async function askHidden(prompt) {
-  if (!process.stdin.isTTY) {
-    return readFileSync(0, "utf8").trim();
-  }
-  process.stdout.write(prompt);
-  process.stdin.setRawMode(true);
-  process.stdin.resume();
-  process.stdin.setEncoding("utf8");
-  return new Promise((resolve) => {
-    let s = "";
-    process.stdin.on("data", (ch) => {
-      if (ch === "\r" || ch === "\n" || ch === "\u0004") {
-        process.stdin.setRawMode(false);
-        process.stdin.pause();
-        process.stdout.write("\n");
-        resolve(s);
-      } else if (ch === "\u0003") {
-        process.stdout.write("\n");
-        process.exit(130);
-      } else if (ch === "\u007f") {
-        s = s.slice(0, -1);
-      } else {
-        s += ch;
-      }
-    });
-  });
-}
 const password = process.env.ROKU_PASSWORD || (await askHidden("Roku dev password: "));
 
 // 3. install on each box, then ask the box what is running

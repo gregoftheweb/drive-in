@@ -5,6 +5,8 @@
   "scripts": {
     "build": "bsc",
     "deploy": "node tools/deploy.mjs",
+    "package": "node tools/package.mjs",
+    "cert": "tools/cert.sh",
     "test": "python3 -m unittest discover -s tests"
   },
   "type": "commonjs",
