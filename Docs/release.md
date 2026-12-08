@@ -20,6 +20,7 @@ be updated**, so keep both halves of the backup below.
 3. Test on the TV: `npm run deploy -- ROKU_IP`. Watch the debug log (`nc ROKU_IP 8085`) for
    `AppLaunchComplete` and for errors.
 4. `npm run package -- ROKU_IP` → `build/release/drive-in-X.Y.Z.pkg`.
-5. Developer Dashboard → the Drive-In channel → *Package upload* → run *Static Analysis* and
+5. Developer Dashboard → the Drive-In channel → *Package upload*. Set the **minimum firmware to
+   15.1.0** (RSG 1.3 needs it) → run *Static Analysis* and
    *Channel Behavior Analysis* there too → submit. The checklist is
    [store-checklist.md](store-checklist.md).

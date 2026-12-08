@@ -16,7 +16,9 @@ Roku updates them twice a year.
 | Instant Resume (4.14) | only for apps over 5 M streamed hours a month | n/a |
 | Voice keyboard for email/PIN/password | no such fields; search uses the voice keyboard anyway | done |
 | Reviewer can see the app working without our USB drive | "watch the demo films" on the start screen (5 public-domain films streamed from the Internet Archive; `tools/demo/`) + review notes + screen recording | demo done; notes and recording to do |
-| Static Analysis tool clean | `npm run cert` (tool installed; needs Java 25+: `sudo pacman -S jre25-openjdk-headless`) | to do |
+| Static Analysis tool clean | `npm run cert` (needs Java 25+; picks the newest JDK itself) | done 0.12.1: only the dialog-beacon reminder is left, and it doesn't apply |
+| RSG 1.3 (required from Oct 1 2026) | `rsg_version=1.3` in the manifest; **set minimum firmware 15.1.0 when uploading the package** | manifest done; firmware at upload |
+| Memory monitoring | `main.brs`: memory warning events → `MainScene.lowMemory` drops cached tab screens | done |
 | Channel Behavior Analysis (launch time, deep links) | run in the Developer Dashboard | to do |
 | Store listing: name, description, category, poster art, screenshots, privacy policy URL, support contact | | to do |
 | Signed package with a backed-up key | `npm run package`, [release.md](release.md) | done (needs `genkey` once) |
