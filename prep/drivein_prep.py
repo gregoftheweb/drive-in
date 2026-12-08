@@ -39,7 +39,7 @@ import urllib.request
 from dataclasses import dataclass, field
 from pathlib import Path
 
-SCHEMA = 3                       # 2: + home (family videos); 3: + tags (item "tags", top-level "tagfam")
+SCHEMA = 3                       # 2: + home (family videos); 3: + tags (item "tags", "tagfam", "tagindex")
 PKG = ".drivein"
 VIDEO_EXT = {".mp4", ".m4v", ".mov", ".mkv", ".avi", ".wmv", ".mpg", ".mpeg", ".ts", ".m2ts", ".webm", ".flv"}
 MOVIE_DIRS = {"movies", "films", "movie"}
@@ -822,6 +822,20 @@ def apply_tags(tags: dict, items: list[dict], vocab: dict[str, str], problems: l
             it["search"] = tokens(it["search"], good)
 
 
+def tag_index(movies: list[dict], shows: list[dict]) -> dict:
+    """{tag: {"items": [[kind, i], ...] in A–Z order, "letters": {letter: first position}}}.
+    movies and shows must already be sorted; the app draws a tag's grid and home rows from this."""
+    both = [("movie", i, m) for i, m in enumerate(movies)] + [("show", i, s) for i, s in enumerate(shows)]
+    both.sort(key=lambda x: (x[2]["sort"], x[2]["year"] or 0))
+    out: dict[str, dict] = {}
+    for kind, i, it in both:
+        for t in it.get("tags", []):
+            e = out.setdefault(t, {"items": [], "letters": {}})
+            e["letters"].setdefault(letter_of(it["sort"]), len(e["items"]))
+            e["items"].append([kind, i])
+    return dict(sorted(out.items()))
+
+
 # ---------------------------------------------------------------- build
 
 def tokens(*parts) -> str:
@@ -1214,6 +1228,7 @@ def build(drive: Path, offline: bool, key: str | None, verbose: bool) -> int:
         "rows": rows,
         "genres": sorted(genre_count),
         "tagfam": {t: vocab[t] for t in sorted({t for it in movies + shows for t in it.get("tags", [])})},
+        "tagindex": tag_index(movies, shows),
     }
     tmp = pkg / "library.json.tmp"
     tmp.write_text(json.dumps(lib, ensure_ascii=False, separators=(",", ":")))

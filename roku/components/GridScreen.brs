@@ -28,6 +28,7 @@ sub onContent()
     unit = " titles"
     if m.top.kind = "show" then unit = " shows"
     if m.top.kind = "home" then unit = " videos"
+    if n = 1 and m.top.kind = "tag" then unit = " title"
     m.countL.text = n.toStr() + unit
     m.countL.translation = [96 + Len(m.top.heading) * 27 + 28, 166]
     ' ordered letter list for rewind / fast-forward jumps

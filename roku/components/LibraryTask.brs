@@ -63,21 +63,3 @@ function gridContent(items as object, kind as string) as object
     end for
     return root
 end function
-
-' A poster card. Extra fields: kind, idx, k, playable, progress.
-function card(it as object, kind as string, i as integer) as object
-    c = CreateObject("roSGNode", "ContentNode")
-    c.addFields({ kind: kind, idx: i, k: it.k, playable: true, progress: 0.0, line2: "" })
-    c.title = it.title
-    if it.year <> invalid and it.year > 0 then c.line2 = it.year.toStr()
-    if kind = "home" and it.date <> invalid then c.line2 = it.date
-    if kind = "home" and it.date = "" then c.line2 = "undated"
-    if kind = "show" then c.line2 = c.line2 + "  ·  " + it.count.toStr() + " ep"
-    if it.thumb <> "" then c.HDPosterUrl = m.root + it.thumb
-    if it.backdrop <> "" then c.HDBackgroundImageUrl = m.root + it.backdrop
-    c.description = it.overview
-    c.shortDescriptionLine1 = metaLine(it)
-    if it.playable <> invalid then c.playable = it.playable
-    if kind <> "show" then c.progress = progressFrac(it.k)
-    return c
-end function

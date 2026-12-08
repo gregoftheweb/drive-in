@@ -385,6 +385,27 @@ Prep reads a date and a title from each name and never renames anything. The rul
 
 ---
 
+## 9b. Tags (genre, mood, setting)
+
+Tags let people browse by "spaghetti western" or "cozy" instead of only by title. You choose them; prep
+only checks them.
+
+- **The list is fixed:** `prep/tag-vocab.json`, 140 tags in 15 families. Use the exact strings. Never
+  invent a tag: if something is missing, note it for the owner.
+- **Per title, 2–6 tags**, in this order: 1–3 genre tags (the families western through music & musicals),
+  then up to 2 moods, up to 2 settings, then source, format or audience tags only when they're clearly
+  true ("black & white" only if it really is; "christmas" only if it's set at or about Christmas).
+- **Where:** `"$DRIVE/.drivein/tags.json"`, keyed by the same paths as `overrides.json` (movie file, or
+  show folder): `{"Movies/Casablanca (1943).mp4": ["classic romance", "swoony", "black & white"]}`.
+  Prep never writes this file.
+- **How:** tag about 30 well-known titles first and show the owner (as "family › tag") before doing the
+  rest. Large libraries can be split into batches; check every batch against the list before merging.
+- **Then run prep.** The report has a **TAGS** section for any tag not on the list or any path that
+  matches nothing. Fix them until it's gone.
+- **New movies later:** tag them too, or they won't appear in tag rows and grids.
+
+---
+
 ## 10. Movies and TV that won't play
 
 ```sh

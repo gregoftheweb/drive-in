@@ -90,15 +90,21 @@ function refresh(params = invalid as dynamic) as boolean
     m.resumeAt = 0
     if pr <> invalid and pr.w <> true and pr.p >= 60 then m.resumeAt = pr.p
     if m.resumeAt > 0
-        m.buttons.buttons = [{ id: "resume", label: "resume " + fmtClock(m.resumeAt) }, { id: "start", label: "from start" }]
+        b = [{ id: "resume", label: "resume " + fmtClock(m.resumeAt) }, { id: "start", label: "from start" }]
     else
-        m.buttons.buttons = [{ id: "start", label: "play" }]
+        b = [{ id: "start", label: "play" }]
     end if
+    if it.tags <> invalid and it.tags.count() > 0 then b.push({ id: "tags", label: "tags" })
+    m.buttons.buttons = b
     m.posterEdge.visible = isWatched(it.k)
     return true
 end function
 
 sub onButton()
+    if m.buttons.selected = "tags"
+        m.top.action = { do: "tags", tags: m.top.item.tags, title: m.top.item.title }
+        return
+    end if
     from = 0
     if m.buttons.selected = "resume" then from = m.resumeAt
     m.top.action = { do: "play", kind: m.top.kind, i: m.top.idx, from: from }

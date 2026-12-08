@@ -86,6 +86,14 @@ class Tags(unittest.TestCase):
         self.assertIn("heist", items[0]["search"].split())
         self.assertEqual([p[1] for p in problems], ["Movies/Caper (1970).mp4", "Movies/Gone (1980).mp4"])
 
+    def test_index(self):
+        movies = [{"sort": "big heist", "year": 1990, "tags": ["heist"]}, {"sort": "zebra", "year": 2000, "tags": ["heist"]}]
+        shows = [{"sort": "caper show", "year": 2005, "tags": ["heist", "feel-good"]}]
+        ix = mp.tag_index(movies, shows)
+        self.assertEqual(ix["heist"]["items"], [["movie", 0], ["show", 0], ["movie", 1]])
+        self.assertEqual(ix["heist"]["letters"], {"B": 0, "C": 1, "Z": 2})
+        self.assertEqual(ix["feel-good"]["items"], [["show", 0]])
+
 
 if __name__ == "__main__":
     unittest.main()
