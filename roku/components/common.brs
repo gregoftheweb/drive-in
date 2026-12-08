@@ -96,6 +96,29 @@ function metaLine(item as object) as string
     return parts.join("  ·  ")
 end function
 
+' "western › spaghetti western  ·  mood › epic scale, rousing" (schema 3; "" when untagged)
+' A family is named once for a run of its tags, in the order the tags were given.
+function tagLine(item as object) as string
+    if item.tags = invalid or item.tags.count() = 0 then return ""
+    fam = m.global.tagfam
+    if fam = invalid then fam = {}
+    parts = []
+    last = invalid
+    for each t in item.tags
+        f = fam[t]
+        if f = invalid then f = ""
+        if last <> invalid and f = last
+            parts[parts.count() - 1] = parts[parts.count() - 1] + ", " + t
+        else if f <> ""
+            parts.push(f + " › " + t)
+        else
+            parts.push(t)
+        end if
+        last = f
+    end for
+    return parts.join("  ·  ")
+end function
+
 ' ---------------------------------------------------------------- progress
 ' Registry section "progress": key = item key, value = json {p: seconds, d: duration, t: epoch, w: watched}
 ' Section "upnext": key = show key, value = json {s: season index, e: episode index, t: epoch}

@@ -69,6 +69,24 @@ class Playable(unittest.TestCase):
         self.assertFalse(mp.playability({**base, "container": "avi"}, ".avi")[0])
 
 
+class Tags(unittest.TestCase):
+    def test_vocab_is_unique_and_lowercase(self):
+        v = __import__("json").loads(mp.VOCAB_FILE.read_text())
+        names = [t["tag"] for f in v["families"] for t in f["tags"]]
+        self.assertEqual(len(names), len(set(names)))
+        self.assertTrue(all(n == n.lower() for n in names))
+
+    def test_apply(self):
+        vocab = {"heist": "crime & mystery", "feel-good": "mood"}
+        items = [{"path": "Movies/Caper (1970).mp4", "search": "caper 1970"}]
+        problems = []
+        mp.apply_tags({"_help": "x", "Movies/Caper (1970).mp4": ["heist", "heists", "feel-good", "heist"],
+                       "Movies/Gone (1980).mp4": ["heist"]}, items, vocab, problems)
+        self.assertEqual(items[0]["tags"], ["heist", "feel-good"])
+        self.assertIn("heist", items[0]["search"].split())
+        self.assertEqual([p[1] for p in problems], ["Movies/Caper (1970).mp4", "Movies/Gone (1980).mp4"])
+
+
 if __name__ == "__main__":
     unittest.main()
 

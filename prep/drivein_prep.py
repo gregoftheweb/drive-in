@@ -39,7 +39,7 @@ import urllib.request
 from dataclasses import dataclass, field
 from pathlib import Path
 
-SCHEMA = 2                       # 2: + home (family videos)
+SCHEMA = 3                       # 2: + home (family videos); 3: + tags (item "tags", top-level "tagfam")
 PKG = ".drivein"
 VIDEO_EXT = {".mp4", ".m4v", ".mov", ".mkv", ".avi", ".wmv", ".mpg", ".mpeg", ".ts", ".m2ts", ".webm", ".flv"}
 MOVIE_DIRS = {"movies", "films", "movie"}
@@ -785,6 +785,43 @@ def folder_art(drive: Path, video_rel: str, names: tuple[str, ...]) -> str | Non
     return None
 
 
+# ---------------------------------------------------------------- tags
+
+VOCAB_FILE = Path(__file__).with_name("tag-vocab.json")
+
+
+def load_vocab(path: Path = VOCAB_FILE) -> dict[str, str]:
+    """The approved tag list as {tag: family}."""
+    v = json.loads(path.read_text())
+    return {t["tag"]: f["family"] for f in v["families"] for t in f["tags"]}
+
+
+def apply_tags(tags: dict, items: list[dict], vocab: dict[str, str], problems: list) -> None:
+    """Put each item's approved tags on it (in list order) and into its search words.
+
+    tags.json is written by the owner's AI and is only ever read here. Keys are the same paths as
+    overrides.json. A tag that isn't in the list, or a key that matches nothing, goes in the report.
+    """
+    by_path = {it["path"]: it for it in items}
+    for key, want in tags.items():
+        if key.startswith("_"):
+            continue
+        it = by_path.get(key)
+        if it is None:
+            problems.append(("tags", key, "tagged, but no movie or show has this path (typo or moved?)"))
+            continue
+        if not isinstance(want, list):
+            problems.append(("tags", key, "tags must be a list"))
+            continue
+        bad = [t for t in want if t not in vocab]
+        if bad:
+            problems.append(("tags", key, "not in the tag list: " + ", ".join(map(str, bad))))
+        good = list(dict.fromkeys(t for t in want if t in vocab))
+        if good:
+            it["tags"] = good
+            it["search"] = tokens(it["search"], good)
+
+
 # ---------------------------------------------------------------- build
 
 def tokens(*parts) -> str:
@@ -1113,6 +1150,14 @@ def build(drive: Path, offline: bool, key: str | None, verbose: bool) -> int:
         print(file=sys.stderr)
     home.sort(key=lambda h: h.pop("_sort"))
 
+    vocab = load_vocab()
+    tags_path = pkg / "tags.json"
+    if tags_path.exists():
+        try:
+            apply_tags(json.loads(tags_path.read_text()), movies + shows, vocab, problems)
+        except json.JSONDecodeError as e:
+            problems.append(("tags", "tags.json", f"not valid JSON: {e}"))
+
     for k in overrides:
         if k not in used_ov:
             problems.append(("override", k, "override doesn't match any file or show folder (typo or moved?)"))
@@ -1168,6 +1213,7 @@ def build(drive: Path, offline: bool, key: str | None, verbose: bool) -> int:
         "letters": {"movie": letters(movies), "show": letters(shows), "home": decades(home)},
         "rows": rows,
         "genres": sorted(genre_count),
+        "tagfam": {t: vocab[t] for t in sorted({t for it in movies + shows for t in it.get("tags", [])})},
     }
     tmp = pkg / "library.json.tmp"
     tmp.write_text(json.dumps(lib, ensure_ascii=False, separators=(",", ":")))
@@ -1202,6 +1248,7 @@ SECTIONS = [
     ("convert", "FAMILY VIDEOS TO CONVERT — run prep with --convert-home (at home; originals kept)"),
     ("undated", "FAMILY VIDEOS WITH NO DATE"),
     ("override", "OVERRIDES NOT USED"),
+    ("tags", "TAGS — fix in tags.json"),
     ("offline", "NO METADATA (offline run)"),
 ]
 

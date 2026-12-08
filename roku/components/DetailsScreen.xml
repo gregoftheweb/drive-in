@@ -22,6 +22,7 @@
       <Label id="tagline" width="1200"/>
       <Label id="meta" width="1200"/>
       <Label id="genres" width="1200"/>
+      <Label id="tags" width="1200" wrap="true" maxLines="2"/>
       <Label id="overview" width="1080" wrap="true" maxLines="6"/>
       <Label id="credits" width="1080" wrap="true" maxLines="2"/>
       <Label id="warn" width="1080" wrap="true" maxLines="2"/>

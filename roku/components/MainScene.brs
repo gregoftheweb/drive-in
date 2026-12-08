@@ -60,6 +60,9 @@ sub onLibrary()
     m.lib = m.task.lib
     m.root = m.task.root
     m.message.visible = false
+    tf = m.lib.tagfam
+    if tf = invalid then tf = {}
+    if m.global.hasField("tagfam") then m.global.tagfam = tf else m.global.addFields({ tagfam: tf })
     if m.lib.home <> invalid and m.lib.home.count() > 0
         m.tabNames = ["home", "movies", "tv", "family videos", "search", "settings"]
         m.nav.names = m.tabNames

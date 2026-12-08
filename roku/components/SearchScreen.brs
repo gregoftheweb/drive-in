@@ -6,7 +6,7 @@ sub init()
     m.hint.font = font(26)
     m.hint.color = t.muted
     m.hint.lineSpacing = 8
-    m.hint.text = "type a title, actor, director, year or genre." + chr(10) + chr(10) + "right arrow jumps to the results."
+    m.hint.text = "type a title, actor, director, year, genre or tag." + chr(10) + chr(10) + "right arrow jumps to the results."
     m.count = m.top.findNode("count")
     m.count.font = font(24)
     m.count.color = t.muted

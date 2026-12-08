@@ -14,6 +14,10 @@ sub init()
     m.genres = m.top.findNode("genres")
     m.genres.font = font(23)
     m.genres.color = t.muted
+    m.tags = m.top.findNode("tags")
+    m.tags.font = font(23)
+    m.tags.color = t.text
+    m.tags.lineSpacing = 6
     m.overview = m.top.findNode("overview")
     m.overview.font = font(26)
     m.overview.color = t.text
@@ -45,6 +49,7 @@ sub draw()
     m.tagline.text = LCase(it.tagline)
     m.meta.text = metaLine(it)
     m.genres.text = LCase(it.genres.join("  ·  "))
+    m.tags.text = tagLine(it)
     m.overview.text = it.overview
     cr = []
     if it.director.count() > 0 then cr.push("director  " + it.director.join(", "))
@@ -62,7 +67,7 @@ end sub
 ' stack the text block, skipping empty lines
 sub layout()
     y = 0
-    for each n in [m.title, m.tagline, m.meta, m.genres, m.overview, m.credits, m.warn]
+    for each n in [m.title, m.tagline, m.meta, m.genres, m.tags, m.overview, m.credits, m.warn]
         if n.text <> ""
             n.translation = [0, y]
             n.visible = true
@@ -70,6 +75,7 @@ sub layout()
             gap = 18
             if n.isSameNode(m.title) then gap = 10
             if n.isSameNode(m.tagline) then gap = 22
+            if n.isSameNode(m.genres) and m.tags.text <> "" then gap = 8
             y = y + r.height + gap
         else
             n.visible = false
