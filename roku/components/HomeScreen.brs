@@ -21,6 +21,14 @@ sub init()
     m.timer = m.top.findNode("heroTimer")
     m.timer.observeField("fire", "showHero")
     m.top.observeField("rows", "rebuild")
+    m.lucky = m.top.findNode("lucky")
+    m.lucky.buttons = [{ id: "lucky", label: "i'm feeling lucky" }]
+    m.lucky.observeField("selected", "onLucky")
+end sub
+
+sub onLucky()
+    m.luckyFocus = true
+    m.top.action = { do: "lucky" }
 end sub
 
 sub rebuild()
@@ -64,7 +72,7 @@ sub onSelect()
 end sub
 
 function takeFocus(params = invalid as dynamic) as boolean
-    m.list.setFocus(true)
+    if m.luckyFocus = true then m.lucky.setFocus(true) else m.list.setFocus(true)
     return true
 end function
 
@@ -72,4 +80,19 @@ end function
 function refresh(params = invalid as dynamic) as boolean
     rebuild()
     return true
+end function
+
+' up from the first row -> lucky button; up again falls through to the scene (nav bar)
+function onKeyEvent(key as string, press as boolean) as boolean
+    if not press then return false
+    if key = "up" and m.list.hasFocus()
+        m.luckyFocus = true
+        m.lucky.setFocus(true)
+        return true
+    else if key = "down" and m.lucky.isInFocusChain()
+        m.luckyFocus = false
+        m.list.setFocus(true)
+        return true
+    end if
+    return false
 end function

@@ -51,6 +51,8 @@ owner to look on the TV.
   - JetBrains Mono, lowercase labels, a 2 px accent border on the focused item.
   - Whole posters only: never show half an item.
   - Everything is sized for the 1920×1080 safe area.
+- **Home has an "i'm feeling lucky" button** at the top right. It's how to skip scrolling: it opens
+  a random playable movie or show.
 - **The first screen is the movies grid**, which is where people go most of the time.
   Nav: `home · movies · tv · [family videos] · search · settings`. Family videos only appear when the
   drive has a `Home Videos` folder.

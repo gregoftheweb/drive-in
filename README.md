@@ -53,6 +53,8 @@ internet is slow or absent.
 - **Movie pages**: backdrop, poster, year, runtime, rating, genres, synopsis, director and cast.
 - **TV shows**: seasons and episodes with stills and synopses; the next episode plays by itself.
 - **Resume and continue watching**, remembered on the Roku.
+- **I'm feeling lucky**: a button at the top of the home screen opens a random movie or show,
+  so you don't have to scroll.
 - **Works offline**: all metadata and artwork live on the drive.
 - **A report before the drive leaves the house**: unsure matches, missing art, files the Roku
   can't play and naming problems, with a simple overrides file to fix them.

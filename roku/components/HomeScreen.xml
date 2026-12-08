@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Hero (focused title's backdrop + info) over two whole rows of posters. -->
+<!-- Hero (focused title's backdrop + info) over two whole rows of posters.
+     "i'm feeling lucky" (top right, up from the first row) opens a random movie or show. -->
 <component name="HomeScreen" extends="Group">
   <interface>
     <field id="rows" type="array"/>
@@ -16,6 +17,7 @@
     <Label id="title" translation="[96,140]" width="1200"/>
     <Label id="meta" translation="[96,212]" width="1200"/>
     <Label id="overview" translation="[96,252]" width="1100" wrap="true" maxLines="2"/>
+    <ActionButtons id="lucky" translation="[1488,140]"/>
     <Group clippingRect="[-12,-12,1600,680]" translation="[96,372]">
       <RowList id="rows"
         itemComponentName="PosterItem"
