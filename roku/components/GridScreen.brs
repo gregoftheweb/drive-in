@@ -96,7 +96,7 @@ sub setPeek(first as integer, on as boolean)
     end for
 end sub
 
-' Grid, strip and rail for the screen size. Large: 7 × 2 with captions. Medium: 5 × 2, titles in bars.
+' Grid, strip and rail for the screen size. Large: 7 × 2 with captions (or bars, a setting). Medium: 5 × 2, titles in bars.
 ' Small: one row of 4; under it the focused title, then the next row cut off by the bottom of the screen
 ' (fixedFocus keeps the focused row on top, so there's always a row peeking up).
 sub layout(v as object)
@@ -105,7 +105,7 @@ sub layout(v as object)
     clip.translation = [96, v.top]
     m.grid.numColumns = v.cols
     gridW = v.cols * v.w + (v.cols - 1) * v.gx
-    if v.size = "large"
+    if v.size = "large" and v.bars <> true
         capH = t + 49
         m.grid.numRows = 2
         m.grid.itemSize = [v.w, v.h + capH]

@@ -63,7 +63,9 @@ sub onSize()
     m.title.visible = captions
     m.line2.visible = captions
     ' grid posters in the medium and small sizes: title bar over the poster (home rows and search keep theirs)
-    m.useBar = viewSpec().bars and w >= 240
+    ' large grids with the bars setting too: they're the only 200 px posters with no captions
+    v = viewSpec()
+    m.useBar = v.bars and (w >= 240 or (v.size = "large" and not captions))
     m.tbar.visible = m.useBar and not m.peek
     m.blankTitle.visible = not m.useBar
     onContent()
