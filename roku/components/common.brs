@@ -64,7 +64,7 @@ function viewSpec(size = "" as string) as object
             ts: [24, 28, 32, 36], head: 50, cnt: 28, headY: 138, mark: 38, tab: 30,
             rail: { cx: 1780, base: 24, step: 29, grow: 52 } }
     end if
-    return { size: "large", cols: 7, rows: 2, w: 200, h: 300, gx: 32, gy: 36, top: 232, bars: false,
+    return { size: "large", cols: 7, rows: 2, w: 200, h: 300, gx: 32, gy: 36, top: 232, bars: largeBars(),
         ts: [18, 21, 24, 27], head: 44, cnt: 24, headY: 150, mark: 34, tab: 26,
         rail: { cx: 1780, base: 20, step: 28, grow: 44 } }
 end function
@@ -80,6 +80,11 @@ function titlePx(size = "" as string) as integer
 end function
 
 ' darkness of the title bar's background: sheer, light, medium (default), dark
+'  large size only: titles in bars over the posters instead of captions below (a settings checkbox)
+function largeBars() as boolean
+    return m.global <> invalid and m.global.hasField("largeBars") and m.global.largeBars = true
+end function
+
 function barAlphas() as object
     return [0.3, 0.5, 0.65, 0.85]
 end function

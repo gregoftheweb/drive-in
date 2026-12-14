@@ -16,7 +16,8 @@ sub init()
     bb = 2
     if reg.exists("barBg") then bb = reg.read("barBg").toInt()
     if bb < 0 or bb > 3 then bb = 2
-    m.global.addFields({ palette: pal, uiSize: size, titleSize: ts, barBg: bb })
+    lb = reg.exists("largeBars") and reg.read("largeBars") = "1"
+    m.global.addFields({ palette: pal, uiSize: size, titleSize: ts, barBg: bb, largeBars: lb })
 
     m.screens = m.top.findNode("screens")
     ' created here, after the palette exists, so it can observe it
@@ -29,7 +30,7 @@ sub init()
     mt = m.top.findNode("msgTitle")
     mt.font = font(64, true)
     m.global.observeField("palette", "onPalette")
-    for each f in ["uiSize", "titleSize", "barBg"]
+    for each f in ["uiSize", "titleSize", "barBg", "largeBars"]
         m.global.observeField(f, "onLook")
     end for
     mt.color = accent()
@@ -81,6 +82,7 @@ sub onLook()
     reg.write("uiSize", m.global.uiSize)
     reg.write("titleSize", m.global.titleSize.toStr())
     reg.write("barBg", m.global.barBg.toStr())
+    if m.global.largeBars then reg.write("largeBars", "1") else reg.write("largeBars", "0")
     reg.flush()
     onLowMemory()
 end sub
@@ -138,6 +140,9 @@ end sub
 function followLink(link as object) as boolean
     if m.byK = invalid then m.byK = keyIndex()
     ref = m.byK[link.contentId]
+    ' the demo library and a key it doesn't have (a link made for a drive): play its first film,
+    ' so a deep link always plays something when there's no drive
+    if ref = invalid and m.lib.demo = true and m.lib.movies.count() > 0 then ref = { kind: "movie", i: 0 }
     if ref = invalid then return false
     ' close anything open on top of the tab, so Back from the link lands on the tab
     while m.stack.count() > 1

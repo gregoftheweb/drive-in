@@ -8,7 +8,7 @@ sub init()
     m.h2 = m.top.findNode("h2")
     m.lib = m.top.findNode("lib")
     m.tmdb = m.top.findNode("tmdb")
-    for each f in ["palette", "uiSize", "titleSize", "barBg"]
+    for each f in ["palette", "uiSize", "titleSize", "barBg", "largeBars"]
         m.global.observeField(f, "build")
     end for
     m.top.observeField("focusedChild", "draw")
@@ -18,7 +18,7 @@ end sub
 
 function rowDefs() as object
     return [
-        { name: "screen size", n: 3, w: 210, h: 120, gap: 260 },
+        { name: "screen size", n: 4, w: 210, h: 120, gap: 260 },     ' the 4th tile is the large-tv checkbox
         { name: "title size", n: 4, w: 170, h: 90, gap: 220 },
         { name: "title bar background", n: 4, w: 170, h: 90, gap: 220 },
         { name: "colour", n: 4, w: 80, h: 80, gap: 220 }
@@ -121,7 +121,23 @@ sub build()
                 name = palettes()[i].name
             else
                 panel(g, d.w, d.h, t.panel)
-                if r = 0
+                if r = 0 and i = 3
+                    ' checkbox: large tvs put the title over the poster too
+                    cbox = g.createChild("Poster")
+                    cbox.uri = "pkg:/images/ring.9.png"
+                    cbox.width = 56
+                    cbox.height = 56
+                    cbox.translation = [int((d.w - 56) / 2), int((d.h - 56) / 2)]
+                    fill = g.createChild("Poster")
+                    fill.uri = "pkg:/images/fill.9.png"
+                    fill.width = 32
+                    fill.height = 32
+                    fill.translation = [int((d.w - 32) / 2), int((d.h - 32) / 2)]
+                    fill.blendColor = accent()
+                    fill.visible = largeBars()
+                    if largeBars() then cbox.blendColor = accent() else cbox.blendColor = t.dim
+                    name = "on poster (large)"
+                else if r = 0
                     ' a little picture of the layout
                     sv = viewSpec(sizes()[i])
                     gap = 5
@@ -202,6 +218,7 @@ sub draw()
             tile = m.tiles[r][i]
             isFoc = focused and r = m.row and i = m.pos[r]
             isChosen = (i = ch[r])
+            if r = 0 and i = 3 then isChosen = largeBars()
             if r = 3
                 ' colour swatches: the ring shows on the chosen one (its colour) and the focused one (white)
                 tile.ring.visible = isFoc or isChosen
@@ -235,7 +252,9 @@ end sub
 ' OK sets the focused choice; the scene saves it and rebuilds the other screens
 sub apply()
     i = m.pos[m.row]
-    if m.row = 0
+    if m.row = 0 and i = 3
+        m.global.largeBars = not largeBars()
+    else if m.row = 0
         m.global.uiSize = sizes()[i]
     else if m.row = 1
         m.global.titleSize = i

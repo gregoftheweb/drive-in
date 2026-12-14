@@ -68,7 +68,8 @@ from other sites (the demo films) don't play there; test those on the TV.
     top of the next row, dimmed, below the focused row so the library feels deeper.
   - Three screen sizes (settings): large (the original 7×2 grid), medium (5×2) and small (4 wide,
     one row plus the peek). They change the grids, nav bar and letter rail only. All sizes come from
-    `viewSpec()` in common.brs. Title size (4 steps) and title bar background are settings too.
+    `viewSpec()` in common.brs. Title size (4 steps) and title bar background are settings too, and a
+    checkbox puts the bars on the large grid as well (off by default).
   - Everything is sized for the 1920×1080 safe area.
 - **Home has an "i'm feeling lucky" button** at the top right. It's how to skip scrolling: it opens
   a random playable movie or show.

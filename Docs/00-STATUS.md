@@ -1,6 +1,6 @@
 # Drive-In — status
 
-**Version 0.13.0** (2026-12-14), tested in the simulator only. 0.12.1 is installed and tested on a Roku
+**Version 0.14.0** (2026-12-14), tested in the simulator only. 0.13.0 was tested on the TV. 0.12.1 is installed and tested on a Roku
 Ultra (OS 16.0.4).
 
 **Roku Channel Store:** 0.12.1 was submitted on 2026-12-08 (channel ID 901407, US only, Personal Media)
@@ -50,6 +50,10 @@ dashboard: any edit cancels it.**
   `npm run package` (signed .pkg, key backup in ~/.config/columbiafoundry/roku); `npm run cert` (Roku's
   static analysis, needs Java 25+). Checklist: [store-checklist.md](store-checklist.md),
   [release.md](release.md).
+- **Large: titles on posters** (0.14.0): a settings checkbox ("on poster (large)", off by default)
+  puts the title bars of medium and small on the large grid too.
+- **Deep links** (0.14.0): with the demo library (no drive), a key it doesn't have plays its first film
+  instead of nothing, so a link to a movie on the owner's drive still plays something for Roku's testers.
 - **Screen sizes** (0.13.0): settings has screen size (large, medium, small), title size (s–xl),
   title bar background (sheer–dark) and colour. Medium and small put each title in a bar over the
   poster (accent border, see-through, centred, one line for most titles). Small is 4 posters wide with
