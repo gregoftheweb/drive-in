@@ -9,7 +9,7 @@ Roku updates them twice a year.
 | --- | --- | --- |
 | Launch beacon: `AppLaunchComplete` when the first screen is fully drawn | `MainScene.launched()`: fired once, on the movies grid, the start screen (no usable drive), or playback started by a deep link | done; confirm in the TV debug log |
 | Dialog beacons (login/EULA dialogs before home) | no dialogs before home | n/a |
-| Deep linking (`contentId` + `mediaType`, at launch and while running) | `main.brs` passes `args` / `roInput` to `MainScene.deepLink`. `contentId` is the item key from library.json. movie / episode / shortFormVideo play at once (resuming); series opens the show. Without a drive, the link opens the demo library (use demo keys in the submission's deep-link test) | done; test with Roku's Deep Linking Tester |
+| Deep linking (`contentId` + `mediaType`, at launch and while running) | `main.brs` passes `args` / `roInput` to `MainScene.deepLink`. `contentId` is the item key from library.json. movie / episode / shortFormVideo play at once (resuming); series opens the show. Without a drive, the link opens the demo library (the submission's deep-link test uses `a0bae6781ddc`, a drive movie; with no drive an unknown key plays the first demo film) | done; test with Roku's Deep Linking Tester |
 | Back exits from the first screen | start screen: Back leaves; nav bar: Back leaves | done |
 | No crash with no network / no drive | start screen with setup panel; watches for the drive | done |
 | Ads (RAF), purchases (Roku Pay), sign-in | none | n/a |
