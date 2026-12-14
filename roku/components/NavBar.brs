@@ -1,15 +1,21 @@
 sub init()
     m.names = ["home", "movies", "tv", "search", "settings"]
     m.mark = m.top.findNode("mark")
-    m.mark.font = font(34, true)
     m.focusIndex = 0
     build()
     m.top.observeField("focusedChild", "draw")
     m.global.observeField("palette", "draw")
+    m.global.observeField("uiSize", "build")
 end sub
 
-' (re)draw the tab pills; the scene sets names when the drive has family videos
+' (re)draw the tab pills; the scene sets names when the drive has family videos. Sizes follow the
+' screen size (large is the original 26 px).
 sub build()
+    v = viewSpec()
+    k = v.tab / 26.0
+    m.k = k
+    m.markSize = v.mark
+    m.mark.font = font(v.mark, true)
     if m.top.names <> invalid and m.top.names.count() > 0 then m.names = m.top.names
     tabs = m.top.findNode("tabs")
     while tabs.getChildCount() > 0
@@ -20,27 +26,27 @@ sub build()
     m.unders = []
     x = 0
     for each n in m.names
-        w = Len(n) * 17 + 40
+        w = int(Len(n) * 17 * k + 40 * k)
         g = tabs.createChild("Group")
         g.translation = [x, 0]
         pill = g.createChild("Poster")
         pill.uri = "pkg:/images/fill.9.png"
         pill.width = w
-        pill.height = 46
+        pill.height = int(46 * k)
         pill.visible = false
-        l = mkLabel(g, n, 26, theme().muted)
+        l = mkLabel(g, n, v.tab, theme().muted)
         l.width = w
-        l.height = 46
+        l.height = int(46 * k)
         l.horizAlign = "center"
         l.vertAlign = "center"
         u = g.createChild("Rectangle")
-        u.translation = [20, 52]
-        u.width = w - 40
+        u.translation = [int(20 * k), int(52 * k)]
+        u.width = w - int(40 * k)
         u.height = 3
         m.pills.push(pill)
         m.labels.push(l)
         m.unders.push(u)
-        x = x + w + 12
+        x = x + w + int(12 * k)
     end for
     draw()
 end sub
@@ -49,7 +55,7 @@ sub draw()
     t = theme()
     a = accent()
     m.mark.color = a
-    m.mark.translation = [0, 4]
+    m.mark.translation = [0, int(23 * m.k - m.markSize * 0.66 + 3.5)]
     focused = m.top.hasFocus()
     for i = 0 to m.names.count() - 1
         cur = (i = m.top.index)

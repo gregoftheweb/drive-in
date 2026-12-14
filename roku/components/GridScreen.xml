@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- A–Z poster grid (7 × 2, whole items only) with the letter rail. -->
+<!-- A–Z poster grid with the letter rail: 7 × 2 (large), 5 × 2 (medium) or one row of 4 with the next
+     row peeking up from the bottom of the screen (small). -->
 <component name="GridScreen" extends="Group">
   <interface>
     <field id="heading" type="string"/>
@@ -17,7 +18,8 @@
   <children>
     <Label id="heading" translation="[96,150]"/>
     <Label id="count" translation="[96,150]"/>
-    <Group clippingRect="[-12,-12,1616,800]" translation="[96,232]">
+    <!-- sizes and places come from viewSpec() (the screen size in settings); these are the large ones -->
+    <Group id="clip" clippingRect="[-12,-12,1616,800]" translation="[96,232]">
       <MarkupGrid id="grid"
         itemComponentName="PosterItem"
         numColumns="7" numRows="2"
@@ -25,6 +27,9 @@
         drawFocusFeedback="false"
         vertFocusAnimationStyle="floatingFocus"/>
     </Group>
-    <LetterRail id="rail" translation="[1760,232]"/>
+    <!-- small: the focused title under the row (the next row peeks up below it) -->
+    <Label id="stripTitle" visible="false"/>
+    <Label id="stripMeta" visible="false"/>
+    <LetterRail id="rail" translation="[1780,232]"/>
   </children>
 </component>

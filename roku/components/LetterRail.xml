@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- "# A … Z" jump rail (or any chars/labels, e.g. decades). Letters with no titles are dimmed and skipped. -->
+<!-- "# A … Z" jump rail (or any chars/labels, e.g. decades). Letters with no titles are dimmed and skipped.
+     Its origin is the centre of the top: the letters grow around the highlight, so the width changes. -->
 <component name="LetterRail" extends="Group">
   <interface>
     <field id="letters" type="assocarray" onChange="draw"/>
@@ -8,6 +9,8 @@
     <field id="current" type="string" onChange="draw"/>
     <field id="selected" type="string" alwaysNotify="true"/>
     <field id="exitLeft" type="boolean" alwaysNotify="true"/>
+    <!-- the height it may use: the letters near the highlight grow, the far ones squeeze to fit -->
+    <field id="avail" type="integer" value="778" onChange="draw"/>
     <function name="enter"/>
   </interface>
   <script type="text/brightscript" uri="pkg:/components/common.brs"/>
