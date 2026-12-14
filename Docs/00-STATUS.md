@@ -1,11 +1,14 @@
 # Drive-In — status
 
-**Version 0.14.0** (2026-12-14), tested in the simulator only. 0.13.0 was tested on the TV. 0.12.1 is installed and tested on a Roku
-Ultra (OS 16.0.4).
+**Version 0.14.0** (2026-12-14), installed on a Roku Ultra (OS 16.0.4).
 
-**Roku Channel Store:** 0.12.1 was submitted on 2026-12-08 (channel ID 901407, US only, Personal Media)
-and is live. Its static analysis was clean (only the dialog-beacon reminder, which doesn't apply), and
-App Behavior Analysis passed all 4 tests. **While a release is scheduled, don't change anything in the
+**Roku Channel Store:** channel ID 901407, US only, Personal Media. 0.12.1 is live (submitted
+2026-12-08). 0.14.0 was submitted on 2026-12-14; 0.13.0 was never submitted. 0.14.0's static analysis
+was clean apart from the dialog-beacon reminder, which doesn't apply. App Behavior Analysis passed all 4
+tests on Roku's own device (a Premiere+ with no drive).
+- The submission's deep-link test ID is `a0bae6781ddc`, a movie on the owner's drive. With no drive,
+  0.14.0 plays the first demo film instead, and the demo films stream from the Internet Archive. If
+  the Archive is slow, the content-play and screensaver tests fail: wait and run them again. **While a release is scheduled, don't change anything in the
 dashboard: any edit cancels it.**
 
 ## Done

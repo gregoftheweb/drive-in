@@ -6,7 +6,9 @@ Store packages are signed with a key that lives on a Roku. **If the key is lost,
 be updated**, so keep both halves of the backup below.
 
 1. On a Roku in developer mode: `telnet ROKU_IP 8080`, then type `genkey`. It prints a **password** and a
-   **DevID**. Put the password in your password manager (never in the repo or a file here).
+   **DevID**. Put the password in your password manager (never in the repo or a file here), **and** keep
+   a second copy off the synced vault: a sync once deleted the entry, and it came back only from a
+   OneDrive conflict copy.
 2. Run `npm run package -- ROKU_IP` once. The signed `.pkg` is copied to
    `~/.config/columbiafoundry/roku/`. **That .pkg plus the password is the key backup**: back the folder up
    like the Google Play key.
