@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Poster card for MarkupGrid / RowList. Captions show when the item is tall enough. -->
+<!-- Poster card for MarkupGrid / RowList. Captions show when the item is tall enough; in the medium and
+     small screen sizes, posters 240+ wide (the grids) carry the title in a bar instead. -->
 <component name="PosterItem" extends="Group">
   <interface>
     <field id="itemContent" type="node" onChange="onContent"/>
@@ -22,6 +23,12 @@
     <Group id="badge" translation="[8,8]" visible="false">
       <Rectangle width="124" height="30" color="0x0A0D12E6"/>
       <Label id="badgeText" translation="[8,3]" text="won't play"/>
+    </Group>
+    <!-- medium / small screen sizes: the title in a bar across the middle of the poster -->
+    <Group id="tbar" visible="false">
+      <Poster id="tbarBg" uri="pkg:/images/bar-fill.9.png" blendColor="0x0A0D12FF"/>
+      <Poster id="tbarRing" uri="pkg:/images/bar-ring.9.png"/>
+      <Group id="tbarLines"/>
     </Group>
     <Poster id="ring" uri="pkg:/images/ring.9.png" translation="[0,0]" width="200" height="300" visible="false"/>
     <Label id="title" translation="[0,312]" width="200" horizAlign="left"/>

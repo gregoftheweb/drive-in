@@ -6,7 +6,17 @@ sub init()
     reg = CreateObject("roRegistrySection", "settings")
     pal = "tron"
     if reg.exists("palette") then pal = reg.read("palette")
-    m.global.addFields({ palette: pal })
+    ' screen size, title size and title bar background (settings); see viewSpec() in common.brs
+    size = "large"
+    if reg.exists("uiSize") then size = reg.read("uiSize")
+    if size <> "medium" and size <> "small" then size = "large"
+    ts = 1
+    if reg.exists("titleSize") then ts = reg.read("titleSize").toInt()
+    if ts < 0 or ts > 3 then ts = 1
+    bb = 2
+    if reg.exists("barBg") then bb = reg.read("barBg").toInt()
+    if bb < 0 or bb > 3 then bb = 2
+    m.global.addFields({ palette: pal, uiSize: size, titleSize: ts, barBg: bb })
 
     m.screens = m.top.findNode("screens")
     ' created here, after the palette exists, so it can observe it
@@ -19,6 +29,9 @@ sub init()
     mt = m.top.findNode("msgTitle")
     mt.font = font(64, true)
     m.global.observeField("palette", "onPalette")
+    for each f in ["uiSize", "titleSize", "barBg"]
+        m.global.observeField(f, "onLook")
+    end for
     mt.color = accent()
     m.msgTitle = mt
     m.msgBody = m.top.findNode("msgBody")
@@ -59,6 +72,17 @@ sub onPalette()
     m.msgTitle.color = accent()
     m.setupUrl.color = accent()
     CreateObject("roRegistrySection", "settings").write("palette", m.global.palette)
+end sub
+
+' A size setting changed (from settings): keep it, and drop the cached tab screens except the one
+' showing, so each is rebuilt at the new size when it's next opened.
+sub onLook()
+    reg = CreateObject("roRegistrySection", "settings")
+    reg.write("uiSize", m.global.uiSize)
+    reg.write("titleSize", m.global.titleSize.toStr())
+    reg.write("barBg", m.global.barBg.toStr())
+    reg.flush()
+    onLowMemory()
 end sub
 
 sub onStatus()
@@ -247,11 +271,19 @@ function tabScreen(i as integer) as object
         s.index = searchIndex()
     else if name = "settings"
         s = CreateObject("roSGNode", "SettingsScreen")
-        s.info = { built: m.lib.built, counts: m.lib.counts, root: m.root }
+        s.info = { built: m.lib.built, counts: m.lib.counts, root: m.root, sample: samplePoster() }
     end if
     s.observeField("action", "onAction")
     m.tabs[name] = s
     return s
+end function
+
+' a poster to show behind the title bar background samples in settings
+function samplePoster() as string
+    for each it in m.lib.movies
+        if it.poster <> invalid and it.poster <> "" then return mediaUrl(m.root, it.poster)
+    end for
+    return ""
 end function
 
 sub showTab(i as integer)

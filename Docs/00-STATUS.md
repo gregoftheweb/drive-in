@@ -1,6 +1,6 @@
 # Drive-In — status
 
-**Version 0.12.0** (2026-12-08). 0.11.1 is installed and tested on a Roku Ultra.
+**Version 0.13.0** (2026-12-14). 0.12.1 is in the store; 0.13.0 is tested in the simulator only.
 
 ## Done
 
@@ -44,6 +44,11 @@
   `npm run package` (signed .pkg, key backup in ~/.config/columbiafoundry/roku); `npm run cert` (Roku's
   static analysis, needs Java 25+). Checklist: [store-checklist.md](store-checklist.md),
   [release.md](release.md).
+- **Screen sizes** (0.13.0): settings has screen size (large, medium, small), title size (s–xl),
+  title bar background (sheer–dark) and colour. Medium and small put each title in a bar over the
+  poster (accent border, see-through, centred, one line for most titles). Small is 4 posters wide with
+  the focused title and year under the row and the next row peeking below. The letter rail grows the
+  letters near focus in every size. Home, search, details and the player are unchanged.
 - **Demo library** (0.12.0): with no usable drive, the start screen offers "watch the demo films": five
   public-domain films streamed from the Internet Archive (`tools/demo/films.json` →
   `tools/demo/build.py` → `roku/demo/`). A prepared drive replaces it; a deep link with no drive uses it.

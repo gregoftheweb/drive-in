@@ -44,6 +44,99 @@ function font(size as integer, bold = false as boolean) as object
     return f
 end function
 
+' ---------------------------------------------------------------- screen size (settings)
+' Three layouts for different TVs, picked in settings and kept in the registry: "large" is the original
+' 7 × 2 grid; "medium" and "small" use bigger posters with the title in a bar over the poster. ts are the
+' four title sizes (s, m, l, xl); in large they size the captions under the posters.
+function uiSize() as string
+    if m.global <> invalid and m.global.hasField("uiSize") and m.global.uiSize <> invalid and m.global.uiSize <> "" then return m.global.uiSize
+    return "large"
+end function
+
+function viewSpec(size = "" as string) as object
+    if size = "" then size = uiSize()
+    if size = "small"
+        return { size: "small", cols: 4, rows: 1, w: 360, h: 540, gx: 36, top: 150, bars: true, strip: true, peek: true, noHeading: true,
+            ts: [30, 36, 42, 48], head: 56, cnt: 30, headY: 130, mark: 42, tab: 33,
+            rail: { cx: 1780, base: 28, step: 29, grow: 66 } }
+    else if size = "medium"
+        return { size: "medium", cols: 5, rows: 2, w: 252, h: 378, gx: 44, gy: 30, top: 222, bars: true,
+            ts: [24, 28, 32, 36], head: 50, cnt: 28, headY: 138, mark: 38, tab: 30,
+            rail: { cx: 1780, base: 24, step: 29, grow: 52 } }
+    end if
+    return { size: "large", cols: 7, rows: 2, w: 200, h: 300, gx: 32, gy: 36, top: 232, bars: false,
+        ts: [18, 21, 24, 27], head: 44, cnt: 24, headY: 150, mark: 34, tab: 26,
+        rail: { cx: 1780, base: 20, step: 28, grow: 44 } }
+end function
+
+' title size 0..3 (s, m, l, xl); m is the default
+function titleIdx() as integer
+    if m.global <> invalid and m.global.hasField("titleSize") and m.global.titleSize <> invalid then return m.global.titleSize
+    return 1
+end function
+
+function titlePx(size = "" as string) as integer
+    return viewSpec(size).ts[titleIdx()]
+end function
+
+' darkness of the title bar's background: sheer, light, medium (default), dark
+function barAlphas() as object
+    return [0.3, 0.5, 0.65, 0.85]
+end function
+
+function barAlpha() as float
+    i = 2
+    if m.global <> invalid and m.global.hasField("barBg") and m.global.barBg <> invalid then i = m.global.barBg
+    return barAlphas()[i]
+end function
+
+' Word-wrap for the monospace font (each character is 0.6 of the font size wide): at most cpl characters a
+' line, breaking only between words unless one word is longer than a line; "…" if it runs past maxLines.
+function wrapTitle(text as string, cpl as integer, maxLines as integer) as object
+    if cpl < 4 then cpl = 4
+    lines = []
+    cur = ""
+    for each w in text.split(" ")
+        while Len(w) > cpl
+            if cur <> ""
+                lines.push(cur)
+                cur = ""
+            end if
+            lines.push(Left(w, cpl))
+            w = Mid(w, cpl + 1)
+        end while
+        if cur = "" then
+            cur = w
+        else if Len(cur) + 1 + Len(w) <= cpl
+            cur = cur + " " + w
+        else
+            lines.push(cur)
+            cur = w
+        end if
+    end for
+    if cur <> "" then lines.push(cur)
+    if lines.count() > maxLines
+        cut = []
+        for i = 0 to maxLines - 1
+            cut.push(lines[i])
+        end for
+        last = cut[maxLines - 1]
+        if Len(last) > cpl - 1 then last = Left(last, cpl - 1)
+        cut[maxLines - 1] = last + "…"
+        lines = cut
+    end if
+    return lines
+end function
+
+' fonts by size, made once per component (the rail changes sizes on every key press)
+function cachedFont(size as integer, bold = false as boolean) as object
+    if m.fontCache = invalid then m.fontCache = {}
+    k = size.toStr()
+    if bold then k = k + "b"
+    if not m.fontCache.doesExist(k) then m.fontCache[k] = font(size, bold)
+    return m.fontCache[k]
+end function
+
 ' Make a Label with our font and colour.
 function mkLabel(parent as object, text as string, size as integer, color as string, bold = false as boolean) as object
     l = parent.createChild("Label")
@@ -139,7 +232,7 @@ end function
 
 function card(it as object, kind as string, i as integer) as object
     c = CreateObject("roSGNode", "ContentNode")
-    c.addFields({ kind: kind, idx: i, k: it.k, playable: true, progress: 0.0, line2: "" })
+    c.addFields({ kind: kind, idx: i, k: it.k, playable: true, progress: 0.0, line2: "", peek: false })
     c.title = it.title
     if it.year <> invalid and it.year > 0 then c.line2 = it.year.toStr()
     if kind = "home" and it.date <> invalid then c.line2 = it.date
